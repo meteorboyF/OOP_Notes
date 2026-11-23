@@ -1,0 +1,4 @@
+Name: Rafi, ID: 011201001
+Grader earning: 2000.0
+Name: Mitu, ID: 011201002
+Lab assistant earning: 3600.0

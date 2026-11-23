@@ -1,0 +1,6 @@
+Value: 1000
+foo
+Tony Stark
+Steve Rogers
+Value: 50.0
+bar

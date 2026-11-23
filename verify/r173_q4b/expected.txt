@@ -1,0 +1,3 @@
+Variable = 10
+Class Rules
+5

@@ -1,0 +1,3 @@
+Buddy barks
+Name: Buddy, Age: 3
+This is a dog.

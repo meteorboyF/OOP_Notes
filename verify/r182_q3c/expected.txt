@@ -1,0 +1,4 @@
+Animal created
+Bird created
+Birds fly
+Animal eats

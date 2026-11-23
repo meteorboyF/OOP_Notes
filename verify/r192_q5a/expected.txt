@@ -1,0 +1,3 @@
+Base called
+Derived called
+Derived::show() called

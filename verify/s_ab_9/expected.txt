@@ -1,0 +1,6 @@
+Machine #1 created
+Computer ready
+Machine #2 created
+Printer ready
+Computer #1 booting
+Printer #2 warming up

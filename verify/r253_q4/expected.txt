@@ -1,0 +1,4 @@
+Name: Sunsilk Price: 600.0
+Expiry Date 10/10/25
+Hair Type: Dry
+Code: 123

@@ -1,0 +1,4 @@
+A typical electronic device.
+A mobile is a portable telephone.
+A laptop is a small, portable personal computer.
+A smartwatch is a wearable computer in the form of a watch.

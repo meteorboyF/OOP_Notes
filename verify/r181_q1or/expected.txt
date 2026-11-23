@@ -1,0 +1,4 @@
+Cat is Vegetarian? false
+Cat eats milk
+Cat has 4 legs.
+Cat color is White

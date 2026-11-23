@@ -6,13 +6,11 @@ Study site for the UIU CSE 1115 Object Oriented Programming mid-term, built from
 
 ## What's inside
 
-- **Learn**: concept notes for *Class & Object* and *Arrays* (including the Lecture 3 slide theory up to arrays), with exam traps, quizzes and small interactive widgets (String `+` evaluator, jagged array builder).
-- **Past mid questions**: every Class/Object and Array question from the papers, with full answers, explanations, tricks and traps. Filter by topic or type, or browse by paper.
+- **Learn**: notes for every mid lecture: *Java basics* (L1–2), *Class & Object* (L3), *Arrays*, *Inheritance & Polymorphism* (L4, plus abstract classes and interfaces), with exam traps, quizzes, visualiser demos and widgets.
+- **Past mid questions**: every question from the papers, by topic (Class & Object, Arrays, Inheritance & Polymorphism), with full answers, explanations, tricks and traps. Filter by topic or type, or browse by paper.
 - **Step-by-step visualiser**: steps through the code showing the stack, the heap, static variables, reference arrows, garbage-collectable objects and console output.
-- **Practice problems**: the course *Class & Object* practice sheet (8 problems) solved with step-by-step traces, plus 32 array problems (basic → medium → hard) whose visualisers run on input you type.
+- **Practice problems**: the course practice sheets solved: Class & Object (with traces), Inheritance, Polymorphism, Abstract Class, Interface, plus 32 array problems (basic → medium → hard) whose visualisers run on input you type.
 - **Exam cheat-sheet**: every trap that has appeared in a paper, on one page.
-
-Inheritance / polymorphism / abstract classes will be added in a later chapter.
 
 ## Verified answers
 

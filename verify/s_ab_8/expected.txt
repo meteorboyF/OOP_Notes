@@ -1,0 +1,2 @@
+Drawing a circle of radius 3.0
+Area: 28.27

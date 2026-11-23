@@ -1,0 +1,6 @@
+Animal instance initialization 
+Default animal
+Animal instance initialization 
+Default animal
+Color is: Unknown Name is: null
+Color is: Unknown Name is: null

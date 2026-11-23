@@ -1,0 +1,3 @@
+Fish: 750.0
+Vegetable: 59.0
+Total: 809.0

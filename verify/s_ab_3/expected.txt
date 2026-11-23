@@ -1,0 +1,4 @@
+Vehicle constructor: Car
+Vehicle constructor: Bike
+Car uses Petrol
+Bike uses Octane

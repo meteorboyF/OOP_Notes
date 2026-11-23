@@ -1,0 +1,3 @@
+Vehicle constructor: maxSpeed = 220
+Car constructor: brand = Toyota
+Toyota can go 220 km/h

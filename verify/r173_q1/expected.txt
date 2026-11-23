@@ -1,0 +1,6 @@
+Constructor of Animal
+Constructor of Panda
+legs- 3, eyes- 1, hasLice-true
+Default constructor of Animal
+Constructor of Dinosaur
+legs- 4, eyes- 2, isExtinct-true

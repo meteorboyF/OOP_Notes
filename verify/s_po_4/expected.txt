@@ -1,0 +1,3 @@
+Manager managing the team
+Developer writing code
+Developer writing code

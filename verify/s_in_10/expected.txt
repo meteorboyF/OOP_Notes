@@ -1,0 +1,3 @@
+Manager is planning
+Developer is coding
+Employee is working

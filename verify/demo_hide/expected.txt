@@ -1,0 +1,3 @@
+superclass's name: Parent; subclass's name: Child
+Welcome to Child class.
+Welcome to Parent class.

@@ -123,7 +123,7 @@
       const prevOut = st.out.length;
       st = JSON.parse(JSON.stringify(st));
       st.changed = []; st.fresh = []; st.outPrev = prevOut;
-      (step.o || []).forEach(op => applyOp(st, op));
+      (step.o || []).filter(op => op && op.length).forEach(op => applyOp(st, op));
       st.l = step.l; st.n = step.n || '';
       st.live = Array.from(reachable(st));
       states.push(st);

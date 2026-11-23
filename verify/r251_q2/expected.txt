@@ -1,0 +1,6 @@
+Preparing Double Decker Large burger
+Flavor: Spicy
+Price: 400
+Preparing Mushroom Delight Small burger
+Flavor: Sweet
+Price: 300

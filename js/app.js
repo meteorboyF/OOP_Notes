@@ -4,6 +4,8 @@
   const app = document.getElementById('app');
   const TYPE_LABEL = { output: 'Write the output', code: 'Write code', fix: 'Find & fix errors', theory: 'Short answer' };
   const paperOrder = Object.keys(PAPERS);
+  const TOPIC_NAME = { class: 'Class & Object', array: 'Arrays', oop: 'Inheritance & Polymorphism' };
+  const LEVEL_NAME = { class: 'Class & Object', basic: 'basic', medium: 'medium', hard: 'hard', inheritance: 'Inheritance', polymorphism: 'Polymorphism', abstract: 'Abstract class', interface: 'Interface' };
 
   const done = new Set(OOP.load('oop-done', []));
   let revealAll = OOP.load('oop-reveal-all', false);
@@ -38,7 +40,7 @@
 
   // ---------- pages ----------
   function home() {
-    const nq = OOP.questions.length, nt = OOP.questions.filter(q => traceOf(q)).length + OOP.practice.length;
+    const nq = OOP.questions.length, nt = OOP.questions.filter(q => traceOf(q)).length + OOP.practice.filter(p => p.input).length + Object.keys(OOP.traces).length;
     const subs = Object.keys(SUBTOPICS);
     const short = p => ({ Spring: 'Sp', Summer: 'Su', Fall: 'Fa' })[PAPERS[p].split(' ')[0]] + PAPERS[p].slice(-2);
     const heat = '<div class="table-wrap"><table class="heat"><thead><tr><th></th>' +
@@ -50,19 +52,22 @@
       '<p class="muted" style="font-size:.8rem;margin-bottom:0">Sp = Spring, Su = Summer, Fa = Fall; 17 = 2017 … 26 = 2026. Hover a cell for details.</p>';
     return '<div class="page">' +
       '<div class="card hero"><h1>CSE 1115 · OOP mid-term notes</h1>' +
-      '<p>Concepts, every Class/Object and Array question from 24 past mid papers (Fall 2017 to Spring 2026) with solutions, ' +
+      '<p>Notes for every mid lecture, every past mid question from 24 papers (Fall 2017 to Spring 2026) with solutions, ' +
       'exam tricks, and step-by-step visualisers that show the stack, the heap and the references while the code runs.</p>' +
       '<div class="stats"><div class="stat"><b>' + nq + '</b><span>solved past questions</span></div>' +
       '<div class="stat"><b>' + OOP.practice.length + '</b><span>practice problems</span></div>' +
       '<div class="stat"><b>' + nt + '</b><span>interactive visualisers</span></div>' +
       '<div class="stat"><b>24</b><span>papers analysed</span></div></div></div>' +
       '<h2>Start here</h2><div class="grid cols-3">' +
-      tile('#/learn/class-object', '📦 Class & Object', 'Constructors, this(), static vs instance, init order, references, GC, encapsulation, final.') +
+      tile('#/learn/java-basics', '☕ Java basics', 'Lectures 1–2: JVM & bytecode, data types, casting, naming rules, loops, break/continue.') +
+      tile('#/learn/class-object', '📦 Class & Object', 'Lecture 3: constructors, this(), static, init order, scope, references, GC, packages, recursion, varargs.') +
       tile('#/learn/arrays', '🔢 Arrays', '1D, for-each, 2D & jagged arrays, arrays of objects, the memory picture behind them.') +
       tile('#/cheatsheet', '⚡ Exam cheat-sheet', 'Every trap that has appeared in the papers, on one page. Read it the night before.') +
       tile('#/questions/class', '📝 Class & Object questions', 'Output tracing, write-the-class and fix-the-error questions with full answers.') +
       tile('#/questions/array', '📝 Array questions', 'Every array question from the mids, solved and explained.') +
-      tile('#/practice', '💻 Practice problems', 'The course Class & Object sheet solved, plus array problems from basic to hard, all with visualisers.') +
+      tile('#/learn/oop', '🧬 Inheritance & Polymorphism', 'Lecture 4: extends, super, constructor order, overriding, upcasting/downcasting, binding, abstract classes, interfaces.') +
+      tile('#/questions/oop', '📝 Inheritance & Polymorphism questions', 'Every inheritance, polymorphism, abstract-class and interface question from the mids.') +
+      tile('#/practice', '💻 Practice problems', 'The course practice sheets solved: Class & Object, Inheritance, Polymorphism, Abstract Class, Interface, plus 32 array problems.') +
       '</div>' +
       '<h2>What the mids actually ask</h2><p class="muted">Each cell counts questions on that topic in that paper. Darker = more. Initialization order and references show up in nearly every recent paper.</p>' +
       '<div class="card">' + heat + '</div>' +
@@ -79,7 +84,7 @@
     const all = OOP.questions.filter(q => q.topic === topic);
     const subs = Object.keys(SUBTOPICS).filter(s => all.some(q => q.sub.includes(s)));
     const state = OOP.load('oop-filter-' + topic, { sub: 'all', type: 'all' });
-    const title = topic === 'class' ? 'Class & Object: past mid questions' : 'Arrays: past mid questions';
+    const title = TOPIC_NAME[topic] + ': past mid questions';
     setTimeout(() => {
       const draw = () => {
         let list = all.filter(q => (state.sub === 'all' || q.sub.includes(state.sub)) && (state.type === 'all' || q.type === state.type));
@@ -111,7 +116,7 @@
   }
 
   function papersPage() {
-    return '<div class="page"><h1>Questions by paper</h1><p class="muted">Only the Class/Object and Array questions are covered for now. Inheritance, polymorphism and abstract-class questions will be added in a later chapter.</p>' +
+    return '<div class="page"><h1>Questions by paper</h1><p class="muted">Every mid question on Class &amp; Object, Arrays, and Inheritance &amp; Polymorphism (including abstract classes and interfaces).</p>' +
       paperOrder.slice().reverse().map(p => {
         const qs = sortQs(OOP.questions.filter(q => q.paper === p));
         return '<div class="section-head"><h2>' + PAPERS[p] + '</h2><span class="muted">' + qs.length + ' covered</span></div>' +
@@ -123,8 +128,11 @@
     const a = q.answer || {};
     let h = '';
     if (a.output) h += '<h3>Output</h3>' + outBlock(a.output);
+    const full = q.run && q.run !== 'given' ? q.run : null;
     if (a.code) h += '<h3>' + (a.codeTitle || 'Solution code') + '</h3>' + codeBlock(a.code);
+    else if (full) h += '<h3>Solution code</h3>' + codeBlock(full);
     if (a.html) h += '<h3>Explanation</h3><div class="prose">' + a.html + '</div>';
+    if (full && a.code) h += '<details class="fullrun"><summary>Complete runnable program (verified with Java)</summary>' + codeBlock(full) + '</details>';
     return h;
   }
 
@@ -144,7 +152,7 @@
       if (tr) OOP.Tracer.mount(document.getElementById('trace'), tr);
     });
     const related = OOP.questions.filter(x => x !== q && x.sub[0] === q.sub[0]).slice(0, 8);
-    return '<div class="page wide"><div class="crumbs"><a href="#/questions/' + q.topic + '">' + (q.topic === 'class' ? 'Class & Object' : 'Arrays') + ' questions</a> › ' + esc(PAPERS[q.paper]) + ' · Q' + esc(q.qno) + '</div>' +
+    return '<div class="page wide"><div class="crumbs"><a href="#/questions/' + q.topic + '">' + TOPIC_NAME[q.topic] + ' questions</a> › ' + esc(PAPERS[q.paper]) + ' · Q' + esc(q.qno) + '</div>' +
       '<div class="qhead"><h1>' + esc(q.title) + '</h1><div class="badges">' + badgesFor(q) +
       q.sub.map(s => '<span class="badge">' + esc(SUBTOPICS[s]) + '</span>').join('') +
       '<span class="badge">' + esc(PAPERS[q.paper]) + ' · Q' + esc(q.qno) + '</span>' +
@@ -161,15 +169,15 @@
   }
 
   function practicePage() {
-    const levels = [['class', '📦 Class & Object', 'The course practice sheet: write a class, then test it in main.'], ['basic', '🟢 Basic', 'Single loop over an array. These must be automatic.'], ['medium', '🟡 Medium', 'Two pointers, nested loops, sorting, 2D arrays.'], ['hard', '🔴 Hard', 'Classic interview-style array problems and arrays of objects.']];
+    const levels = [['class', '📦 Class & Object', 'The course practice sheet: write a class, then test it in main.'], ['basic', '🟢 Basic', 'Single loop over an array. These must be automatic.'], ['medium', '🟡 Medium', 'Two pointers, nested loops, sorting, 2D arrays.'], ['hard', '🔴 Hard', 'Classic interview-style array problems and arrays of objects.'], ['inheritance', '🧬 Inheritance', 'Course practice set: extends, super, constructor chaining, multilevel, final.'], ['polymorphism', '🎭 Polymorphism', 'Course practice set: overriding, overloading, upcasting, arrays of parent type.'], ['abstract', '🧩 Abstract class', 'Course practice set: abstract methods, abstract constructors, concrete + abstract mix.'], ['interface', '🔌 Interface', 'Course practice set: implements, default & static methods, multiple interfaces.']];
     return '<div class="page"><h1>Practice: write the code</h1>' +
       '<p class="muted">The Class &amp; Object problems are the course practice sheet, solved. The array problems go from basic to hard, and their visualisers let <b>you change the input</b> and watch the loop run. Every solution was run through Java. ' +
       'Problems tagged <span class="badge">mid</span> came up in a past mid paper.</p>' +
       levels.map(([lv, name, d]) => {
         const ps = OOP.practice.filter(p => p.level === lv);
         return '<div class="section-head"><h2>' + name + '</h2><span class="muted">' + ps.length + ' problems · ' + d + '</span></div><div class="qlist">' +
-          ps.map((p, i) => '<a class="card qitem" href="#/p/' + p.id + '"><span class="qnum">' + (lv === 'class' ? 'C' : lv[0].toUpperCase()) + (i + 1) + '</span><span><span class="ttl">' + esc(p.title) + '</span><br><span class="sub">' + esc(p.short || '') + '</span></span>' +
-            '<span class="badges">' + (p.mid ? '<span class="badge">mid ' + esc(p.mid) + '</span>' : '') + '<span class="badge viz">▶ visualiser</span>' + (done.has(p.id) ? '<span class="done-mark">✅</span>' : '') + '</span></a>').join('') + '</div>';
+          ps.map((p, i) => '<a class="card qitem" href="#/p/' + p.id + '"><span class="qnum">' + ({ class: 'C', inheritance: 'IN', polymorphism: 'PO', abstract: 'AB', interface: 'IF' }[lv] || lv[0].toUpperCase()) + (i + 1) + '</span><span><span class="ttl">' + esc(p.title) + '</span><br><span class="sub">' + esc(p.short || '') + '</span></span>' +
+            '<span class="badges">' + (p.mid ? '<span class="badge">mid ' + esc(p.mid) + '</span>' : '') + (p.input ? '<span class="badge viz">▶ visualiser</span>' : '') + (done.has(p.id) ? '<span class="done-mark">✅</span>' : '') + '</span></a>').join('') + '</div>';
       }).join('') + '</div>';
   }
 
@@ -179,22 +187,22 @@
     const i = OOP.practice.indexOf(p);
     const prev = OOP.practice[i - 1], next = OOP.practice[i + 1];
     setTimeout(() => {
-      OOP.Tracer.mount(document.getElementById('trace'), { code: p.code, input: p.input });
+      if (p.input) OOP.Tracer.mount(document.getElementById('trace'), { code: p.code, input: p.input });
       const d = document.getElementById('doneBtn');
       d.onclick = () => { done.has(p.id) ? done.delete(p.id) : done.add(p.id); OOP.save('oop-done', Array.from(done)); d.textContent = done.has(p.id) ? '✅ Done' : '☐ Mark as done'; updateProgress(); };
       const r = document.getElementById('revealBtn');
       if (r) r.onclick = () => { OOP.save('oop-rev-' + p.id, true); document.getElementById('ans').innerHTML = codeBlock(p.full || p.code) + (p.output ? outBlock(p.output) : ''); wireCopy(); };
     });
     const shown = revealAll || OOP.load('oop-rev-' + p.id, false);
-    return '<div class="page wide"><div class="crumbs"><a href="#/practice">Practice</a> › ' + (p.level === 'class' ? 'Class & Object' : p.level) + '</div>' +
-      '<h1>' + esc(p.title) + '</h1><div class="badges"><span class="badge ' + (p.level === 'class' ? 'code' : p.level) + '">' + (p.level === 'class' ? 'Class & Object' : p.level) + '</span>' + (p.mid ? '<span class="badge">asked in mid ' + esc(p.mid) + '</span>' : '') +
+    return '<div class="page wide"><div class="crumbs"><a href="#/practice">Practice</a> › ' + LEVEL_NAME[p.level] + '</div>' +
+      '<h1>' + esc(p.title) + '</h1><div class="badges"><span class="badge ' + (['basic', 'medium', 'hard'].includes(p.level) ? p.level : 'code') + '">' + LEVEL_NAME[p.level] + '</span>' + (p.mid ? '<span class="badge">asked in mid ' + esc(p.mid) + '</span>' : '') +
       (p.complexity ? '<span class="badge">' + esc(p.complexity) + '</span>' : '') +
       '<button class="btn small done-toggle" id="doneBtn">' + (done.has(p.id) ? '✅ Done' : '☐ Mark as done') + '</button></div>' +
       '<div class="qsec"><h2>📄 Problem</h2><div class="prose">' + p.prompt + '</div></div>' +
       '<div class="qsec"><h2>🧠 Idea</h2><div class="prose">' + p.idea + '</div></div>' +
       '<div class="qsec"><h2>✅ Full Java solution</h2><div id="ans">' + (shown ? codeBlock(p.full || p.code) + (p.output ? outBlock(p.output) : '') :
         '<div class="reveal"><p>Write it yourself first. Then compare.</p><button class="btn primary" id="revealBtn">Reveal solution</button></div>') + '</div></div>' +
-      '<div class="qsec"><h2>▶ ' + (p.input.fields.length ? 'Visualise it (edit the input!)' : 'Trace main() step by step') + '</h2><div id="trace"></div></div>' +
+      (p.input ? '<div class="qsec"><h2>▶ ' + (p.input.fields.length ? 'Visualise it (edit the input!)' : 'Trace main() step by step') + '</h2><div id="trace"></div></div>' : '') +
       (p.tips && p.tips.length ? '<div class="qsec"><h2>💡 Tricks &amp; tips</h2><ul class="tips-list">' + p.tips.map(t => '<li class="callout tip">' + t + '</li>').join('') + '</ul></div>' : '') +
       '<div class="qnav">' + (prev ? '<a class="btn" href="#/p/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<span></span>') +
       (next ? '<a class="btn" href="#/p/' + next.id + '">' + esc(next.title) + ' →</a>' : '') + '</div></div>';
@@ -250,7 +258,7 @@
     let html, nav = parts.slice(0, 2).join('/') || 'home', anchor = null;
     if (!parts.length) { html = home(); nav = 'home'; }
     else if (parts[0] === 'learn') { html = learnPage(parts[1]); anchor = parts[2]; }
-    else if (parts[0] === 'questions') html = questionsPage(parts[1] === 'array' ? 'array' : 'class');
+    else if (parts[0] === 'questions') html = questionsPage(TOPIC_NAME[parts[1]] ? parts[1] : 'class');
     else if (parts[0] === 'q') { html = questionPage(parts[1]); const q = qById(parts[1]); nav = q ? 'questions/' + q.topic : ''; }
     else if (parts[0] === 'papers') html = papersPage();
     else if (parts[0] === 'practice') html = practicePage();

@@ -1,0 +1,2 @@
+Savings interest: 5000.0
+Current interest: 1000.0

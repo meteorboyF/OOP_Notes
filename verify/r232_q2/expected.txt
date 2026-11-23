@@ -1,0 +1,5 @@
+Brand: Samsung
+Price: $799.99
+Model: Galaxy S23
+OS: Android
+IMEI: 356938035643809

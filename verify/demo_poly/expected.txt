@@ -1,0 +1,4 @@
+Animal sleeps
+Horse sleeps standing
+Bird flies
+false

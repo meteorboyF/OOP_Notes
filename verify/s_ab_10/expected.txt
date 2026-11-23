@@ -1,0 +1,4 @@
+This is a device.
+Phone: make calls
+This is a device.
+Tablet: read and draw

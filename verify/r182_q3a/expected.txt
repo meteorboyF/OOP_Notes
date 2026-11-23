@@ -1,0 +1,6 @@
+Nadia's salary: 60000.0
+Nadia's bonus: 9000.0
+Total salary: 69000.0
+Tamim's salary: 40000.0
+Tamim's bonus: 2800.0000000000005
+Total salary: 42800.0

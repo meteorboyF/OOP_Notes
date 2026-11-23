@@ -1,0 +1,4 @@
+Washing machine is spinning
+This appliance uses electricity.
+Microwave is heating
+This appliance uses electricity.

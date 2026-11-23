@@ -29,7 +29,13 @@ window.OOP = (function () {
     'strings': 'String concatenation tricks',
     'array-1d': '1D arrays & for-each',
     'array-2d': '2D / jagged arrays',
-    'array-obj': 'Arrays of objects'
+    'array-obj': 'Arrays of objects',
+    'inheritance': 'Inheritance & super',
+    'ctor-chain': 'Constructor chaining (super())',
+    'overriding': 'Overriding vs overloading',
+    'polymorphism': 'Polymorphism, casting & binding',
+    'abstract': 'Abstract classes',
+    'interface': 'Interfaces'
   };
 
   // String.raw so "\n" inside Java code stays literally as backslash-n.

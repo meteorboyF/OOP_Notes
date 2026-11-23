@@ -1,0 +1,8 @@
+Who will be winner?
+Argentina will win
+Who will be winner?
+Brazil will win
+ArgentinaFans -> [Fifa -> noofGoals: 10, venue:Qatar], havingWorldCups:2
+BrazilFans -> [Fifa -> noofGoals: 7, venue:Qatar], havingWorldCups:5
+ArgentinaFans -> [Fifa -> noofGoals: 10, venue:Qatar], havingWorldCups:3
+BrazilFans -> [Fifa -> noofGoals: 7, venue:Qatar], havingWorldCups:5

@@ -1,0 +1,6 @@
+Hello from P Class!
+Hello from C Class!
+Double value: 11.22
+Double value: 2.99
+Integer value: 10
+Double value: 3.145

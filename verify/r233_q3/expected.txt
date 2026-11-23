@@ -1,0 +1,3 @@
+[Vehicle] The vehicle is moving.
+[Car] The car is moving.
+[Car] Honk! Honk!

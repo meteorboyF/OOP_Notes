@@ -1,0 +1,4 @@
+Bus is starting
+Bus needs fuel
+Vehicle is moving
+Pedal the cycle

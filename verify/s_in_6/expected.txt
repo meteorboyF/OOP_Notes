@@ -1,0 +1,3 @@
+Appliance turned on
+Washing started
+Auto mode: detecting load and starting
