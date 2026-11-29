@@ -1,0 +1,6 @@
+Name and roll: Grade Management System Initialized
+Subject 1 test marks: Subject 2 test marks: Subject 3 test marks: 
+Subject 1 average: 83.33
+Subject 2 average: 69.00
+Subject 3 average: 91.33
+Nusrat (101) grade: A

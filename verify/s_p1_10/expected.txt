@@ -1,0 +1,2 @@
+Enter 5 marks:
+Highest mark: 92

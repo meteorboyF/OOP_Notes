@@ -1,0 +1,8 @@
+Parked at lot 8
+Parked at lot 2
+Parked at lot 9
+P lot / R lot / Q: Parked at lot 3
+P lot / R lot / Q: Removed car from lot 3
+P lot / R lot / Q: Parked at lot 10
+P lot / R lot / Q: Available: 1 3 4 5 6 7 
+Total cars parked: 4

@@ -1,0 +1,5 @@
+Rice 80 5
+Oil 190 2
+Egg 12 12
+Milk 95 3
+Sugar 140 1

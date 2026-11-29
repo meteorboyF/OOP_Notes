@@ -1,0 +1,10 @@
+University: UIU
+Static Function
+University: UIU
+Normal Function
+Static Function
+University: BUET
+ID: 10, CGPA: 3.5, UNI: BUET
+ID: 0, CGPA: 0.0, UNI: BUET
+Static Function
+University: BUET

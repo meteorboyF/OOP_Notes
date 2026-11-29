@@ -1,0 +1,7 @@
+Car 1 -> lot 8
+Car 2 -> lot 3
+Car 3 -> lot 6
+Car 4 -> lot 2
+Car 5 -> lot 5
+Cars parked: 5
+Free lots: 1 4 7 

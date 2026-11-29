@@ -1,0 +1,6 @@
+Enter two numbers: 
+Max: 9.0
+Min: 4.0
+9.0^4.0 = 6561.0
+sqrt(9.0) = 3.0
+sqrt(4.0) = 2.0

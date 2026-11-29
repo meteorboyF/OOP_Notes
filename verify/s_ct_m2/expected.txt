@@ -1,0 +1,17 @@
+Wallet Service Online
+Verifying SIM...
+Wallet activated
+Verifying SIM...
+Wallet activated
+[bKash] Guest (null) balance: 0.0
+[bKash] Mitu (01711000000) balance: 2000.0
+Guest added 500.0
+[bKash] Guest (null) balance: 500.0
+Mitu paid 1000.0 (fee 15.0)
+[bKash] Mitu (01711000000) balance: 985.0
+Guest added 300.0
+Mitu sent 300.0 to Guest
+[bKash] Guest (null) balance: 800.0
+[bKash] Mitu (01711000000) balance: 685.0
+Cannot send 5000.0: insufficient balance
+Wallets created: 2

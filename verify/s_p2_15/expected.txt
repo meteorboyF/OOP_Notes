@@ -1,0 +1,8 @@
+Floor and room: Room 0-1 booked
+Floor and room: Room 2-3 booked
+Floor and room: Room 0-1 already booked
+Floor and room: Invalid room
+Floor 0: 0 1 0 0 
+Floor 1: 0 0 0 0 
+Floor 2: 0 0 0 1 
+Available rooms: 10

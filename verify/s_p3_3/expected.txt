@@ -1,0 +1,6 @@
+How many bookings? Row and seat: Seat 0-2 booked for Avengers
+Row and seat: Seat 2-1 booked for Avengers
+Avengers at Blockbuster
+0 0 1 0 
+0 0 0 0 0 0 
+0 1 0 

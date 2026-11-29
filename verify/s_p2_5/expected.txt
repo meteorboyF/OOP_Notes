@@ -1,0 +1,4 @@
+name id salary: name id salary: name id salary: 
+1 Rafi: salary 45555.0 + bonus 4556 = 50111.0
+2 Mitu: salary 38000.0 + bonus 3800 = 41800.0
+3 Sami: salary 52345.0 + bonus 5235 = 57580.0

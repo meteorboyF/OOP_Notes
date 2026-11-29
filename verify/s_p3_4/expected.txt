@@ -1,0 +1,6 @@
+TechCorp | 1 Rafi | basic 40000.0 | bonus 4000 | total 44000.0
+TechCorp | 2 Mitu | basic 52500.0 | bonus 5250 | total 57750.0
+TechCorp | 3 Sami | basic 31250.0 | bonus 3125 | total 34375.0
+TechCorp | 4 Tania | basic 45000.0 | bonus 4500 | total 49500.0
+TechCorp | 5 Joy | basic 60000.0 | bonus 6000 | total 66000.0
+Total payroll: 251625.0

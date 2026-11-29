@@ -1,0 +1,5 @@
+Flight and tickets: BG101 to Chattogram: booked 2, 1 left
+Flight and tickets: BS202 to Sylhet: booked 1, 0 left
+Flight and tickets: BS202: Flight Full
+Flight and tickets: XX999: no such flight
+Total flights: 2

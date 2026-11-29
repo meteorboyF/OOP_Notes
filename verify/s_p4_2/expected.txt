@@ -1,0 +1,4 @@
+c1 inside? true
+c2 inside? false
+orange inside? true
+wide inside? false

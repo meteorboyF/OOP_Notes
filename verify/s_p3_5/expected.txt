@@ -1,0 +1,15 @@
+New Book Added to Library
+New Book Added to Library
+New Book Added to Library
+New Book Added to Library
+New Book Added to Library
+Command (I id / R id / Q): Java: The Complete Reference issued
+Command (I id / R id / Q): Java: The Complete Reference is already issued
+Command (I id / R id / Q): Clean Code is not issued
+Command (I id / R id / Q): Pather Panchali issued
+Command (I id / R id / Q): Java: The Complete Reference returned
+Command (I id / R id / Q): 1. Deyal - Humayun Ahmed : Available
+2. Java: The Complete Reference - Herbert Schildt : Available
+3. Head First Java - Kathy Sierra : Available
+4. Clean Code - Robert C. Martin : Available
+5. Pather Panchali - Bibhutibhushan : Issued

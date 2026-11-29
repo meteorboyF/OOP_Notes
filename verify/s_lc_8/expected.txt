@@ -1,0 +1,7 @@
+Distance = 3.1622776601683795
+Distance = 0.0
+c1 area = 314.1592653589793
+c1 circumference = 62.83185307179586
+true
+false
+false

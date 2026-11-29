@@ -1,0 +1,9 @@
+Course code: Course title: Course Registration Open
+Course shell created
+Enter 6 marks:
+Course full, mark 99 rejected
+CSE1116 OOP Lab | marks: 78 92 65 88 70 | avg 78.6 | highest 92
+Course shell created
+Invalid mark 140
+TBA Untitled | marks: 95 81 | avg 88.0 | highest 95
+TBA has the higher (or equal) average

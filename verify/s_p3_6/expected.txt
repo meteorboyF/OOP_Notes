@@ -1,0 +1,7 @@
+Floor and room (-1 -1 to stop): Room 0-0 booked
+Floor and room (-1 -1 to stop): Room 1-4 booked
+Floor and room (-1 -1 to stop): Room 0-0 is already booked
+Floor and room (-1 -1 to stop): Room 2-2 booked
+Floor and room (-1 -1 to stop): Floor 0: 1 0 0 0 0 
+Floor 1: 0 0 0 0 1 
+Floor 2: 0 0 1 0 0 

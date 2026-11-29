@@ -1,0 +1,16 @@
+Student Portal Ready
+Connecting to UCAM...
+Creating student record
+Connecting to UCAM...
+Creating student record
+UIU | 101 | Nadia | CGPA 3.75
+Connecting to UCAM...
+Creating student record
+UIU | 102 | Rafi | CGPA 3.4
+Unknown's CGPA updated to 3.9
+UIU | 0 | Unknown | CGPA 3.9
+Invalid CGPA
+UIU | 101 | Nadia | CGPA 3.75
+Unknown has the higher CGPA
+Nadia has the higher CGPA
+Total students: 3

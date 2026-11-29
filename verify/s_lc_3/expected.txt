@@ -1,0 +1,7 @@
+Inside Main
+Static Block
+Welcome to Animal Kingdom
+Name: Animal, ID: 0
+Welcome to Animal Kingdom
+Name: Animal, ID: 0
+Name: Cat, ID: 10

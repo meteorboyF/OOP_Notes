@@ -1,0 +1,6 @@
+C
+A
+B
+Xiaomi 8 false 0.0
+null 0 false 0.0
+Nokia 0 false 0.0

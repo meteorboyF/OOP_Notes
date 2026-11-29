@@ -1,0 +1,5 @@
+Dhaka
+4
+java
+Blue
+100

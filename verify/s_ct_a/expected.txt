@@ -1,0 +1,19 @@
+Entering Bank Universe
+Initiating Banking Protocol
+Welcome to the Bank Account System
+Initiating Banking Protocol
+Welcome to the Bank Account System
+Bank: INVALID | Account: 1002 | Name: Rafi | Balance: 5000.0
+Deposited 1000.0 into account 0
+Bank: INVALID | Account: 0 | Name: NEW | Balance: 1000.0
+Withdrew 1500.0 from account 1002
+Bank: INVALID | Account: 1002 | Name: Rafi | Balance: 3500.0
+Insufficient funds in account 0
+Bank: INVALID | Account: 0 | Name: NEW | Balance: 1000.0
+Withdrew 2000.0 from account 1002
+Deposited 2000.0 into account 0
+Transferred 2000.0 from 1002 to 0
+Bank: INVALID | Account: 0 | Name: NEW | Balance: 3000.0
+Bank: INVALID | Account: 1002 | Name: Rafi | Balance: 1500.0
+Insufficient funds: cannot transfer 99999.0
+Bank: INVALID | Account: 0 | Name: NEW | Balance: 3000.0

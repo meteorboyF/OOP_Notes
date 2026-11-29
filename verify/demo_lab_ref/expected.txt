@@ -1,0 +1,4 @@
+ID: 10 CGPA: 3.5 Marks: 95
+ID: 25 CGPA: 3.78 Marks: 91
+ID: 25 CGPA: 3.78 Marks: 100
+50

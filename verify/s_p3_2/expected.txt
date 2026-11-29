@@ -1,0 +1,7 @@
+Withdrew 1200.0 from 501
+Insufficient balance in 502
+Deposited 450.0 to 0
+XYZ Bank #501 balance 1800.0
+XYZ Bank #502 balance 800.0
+XYZ Bank #0 balance 450.0
+Total accounts: 3

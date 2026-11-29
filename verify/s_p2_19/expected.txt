@@ -1,0 +1,4 @@
+How many accounts? Balance 1: Balance 2: Balance 3: 
+10000.00 -> 1 year: 500.00, 3 years: 1576.25
+2500.50 -> 1 year: 125.03, 3 years: 394.14
+80000.00 -> 1 year: 4000.00, 3 years: 12610.00

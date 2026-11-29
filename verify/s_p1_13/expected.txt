@@ -1,0 +1,4 @@
+1 20 3
+Alice Bobby Charlie
+0 null
+red

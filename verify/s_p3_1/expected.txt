@@ -1,0 +1,7 @@
+roll name m1 m2 m3: Student Record Created
+roll name m1 m2 m3: Student Record Created
+roll name m1 m2 m3: Student Record Created
+101 Ayan (ABC University) average 84.33
+102 Bristy (ABC University) average 91.67
+103 Chayan (ABC University) average 71.67
+Topper: Bristy

@@ -1,0 +1,8 @@
+Main static
+main starts
+Box static
+Box init
+Box constructor
+Box init
+Box constructor
+main ends

@@ -1,0 +1,6 @@
+Sell (id qty): Sold 1 Eraser, left 0
+Eraser: Out of Stock
+Sell (id qty): Pencil: only 3 left
+Sell (id qty): Sold 3 Pencil, left 0
+Pencil: Out of Stock
+Sell (id qty): No item with id 9

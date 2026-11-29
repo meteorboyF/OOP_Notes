@@ -1,0 +1,9 @@
+1 Pen 10
+2 Pencil 3
+3 Eraser 1
+4 Ruler 5
+5 Marker 2
+3 1
+2 5
+2 3
+9 1

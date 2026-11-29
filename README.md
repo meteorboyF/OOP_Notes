@@ -11,6 +11,7 @@ Study site for the UIU CSE 1115 Object Oriented Programming mid-term, built from
 - **Step-by-step visualiser**: steps through the code showing the stack, the heap, static variables, reference arrows, garbage-collectable objects and console output.
 - **Practice problems**: the course practice sheets solved: Class & Object (with traces), Inheritance, Polymorphism, Abstract Class, Interface, plus 32 array problems (basic → medium → hard) whose visualisers run on input you type.
 - **Exam cheat-sheet**: every trap that has appeared in a paper, on one page.
+- **Lab CT 1 (CSE 1116)**: topic-wise notes for Lab Classes 1–3 with the instructor's code, both previous CT1 papers solved, 4 mock CTs, 12 predict-the-output drills and Problem Sets 01–04 solved (Scanner programs tested with sample input).
 
 ## Verified answers
 

@@ -1,0 +1,5 @@
+Account 2: insufficient balance
+ABC Bank | 1 | 1500.0
+ABC Bank | 2 | 250.0
+ABC Bank | 3 | 75.5
+Accounts created: 3

@@ -1,0 +1,4 @@
+Name: Corolla, Color: Silver, Model: XYZ
+d = 3.56 
+Name: Allion, Color: Black, Model: null
+Name: null, Color: null, Model: null

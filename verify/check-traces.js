@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console, CSS: { escape: s => s }, requestAnimationFrame: () => {} };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/concepts.js', 'js/data/concepts-2.js', 'js/data/q-class.js', 'js/data/q-class-2.js', 'js/data/q-array.js', 'js/data/q-oop.js', 'js/data/q-oop-2.js', 'js/data/practice.js', 'js/data/practice-class.js', 'js/data/practice-oop.js']) {
+for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/concepts.js', 'js/data/concepts-2.js', 'js/data/q-class.js', 'js/data/q-class-2.js', 'js/data/q-array.js', 'js/data/q-oop.js', 'js/data/q-oop-2.js', 'js/data/practice.js', 'js/data/practice-class.js', 'js/data/practice-oop.js', 'js/data/lab-outputs.js', 'js/data/lab-notes.js', 'js/data/lab-code.js', 'js/data/lab-ps1.js', 'js/data/lab-ps2.js', 'js/data/lab-ps34.js']) {
   const p = path.join(root, f);
   if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
 }
@@ -53,8 +53,9 @@ function runnable(src) {
   const imports = out.filter(l => /^\s*import\s+java\./.test(l));
   return { cls, code: imports.join('\n') + (imports.length ? '\n' : '') + out.filter(l => !/^\s*import\s+java\./.test(l)).join('\n') + '\n' };
 }
-function exportOrCompare(name, dir, src, expected) {
+function exportOrCompare(name, dir, src, expected, stdin) {
   const exp = path.join(dir, 'expected.txt');
+  if (fs.existsSync(exp) && expected == null) { javaChecked++; return; }   // random output: compiled + ran, nothing to compare
   if (fs.existsSync(exp)) {
     javaChecked++;
     if (norm(fs.readFileSync(exp, 'utf8')) !== norm(expected)) { fails++; console.log('✗ ' + name + ': differs from real Java:\n--- java ---\n' + fs.readFileSync(exp, 'utf8') + '--- site ---\n' + expected); }
@@ -63,6 +64,7 @@ function exportOrCompare(name, dir, src, expected) {
     if (!r.cls) { fails++; console.log('✗ ' + name + ': no main found'); return; }
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, r.cls + '.java'), r.code);
+    if (stdin) fs.writeFileSync(path.join(dir, 'input.txt'), stdin.replace(/^\n/, '') + '\n');
   } else { fails++; console.log('✗ ' + name + ': no Java verification program (run with --export, then verify/run.sh)'); }
 }
 
@@ -85,7 +87,7 @@ for (const id of Object.keys(OOP.traces)) {
 }
 // practice: run builders with default input, and compare to p.output if given
 for (const p of OOP.practice) {
-  if (!p.input) { exportOrCompare(p.id, path.join(__dirname, 's_' + p.id.replace(/-/g, '_')), p.code, p.output); continue; }
+  if (!p.input) { exportOrCompare(p.id, path.join(__dirname, 's_' + p.id.replace(/-/g, '_')), p.code, p.output, p.stdin); continue; }
   const inp = {};
   p.input.fields.forEach(f => { inp[f.key] = f.def; });
   const steps = [];

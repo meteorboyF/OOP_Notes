@@ -1,0 +1,4 @@
+Tigers average 2.00
+Eagles average 3.00
+Sharks average 2.00
+Winner: Eagles

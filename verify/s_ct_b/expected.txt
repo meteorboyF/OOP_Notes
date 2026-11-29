@@ -1,0 +1,17 @@
+Accessing Library Network...
+Loading Book Metadata...
+Library System Initialized
+Loading Book Metadata...
+Library System Initialized
+Library: UNKNOWN | ID: 7 | Title: Harry Potter | Available: true
+"Harry Potter" borrowed
+Library: UNKNOWN | ID: 7 | Title: Harry Potter | Available: false
+"Harry Potter" is not available
+Library: UNKNOWN | ID: 7 | Title: Harry Potter | Available: false
+"Harry Potter" returned
+Library: UNKNOWN | ID: 7 | Title: Harry Potter | Available: true
+"Harry Potter" borrowed
+Transferring "Untitled" <-> "Harry Potter"
+Transfer complete
+Library: UNKNOWN | ID: 0 | Title: Harry Potter | Available: false
+Library: UNKNOWN | ID: 7 | Title: Untitled | Available: true

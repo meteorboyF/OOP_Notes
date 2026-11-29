@@ -1,0 +1,8 @@
+Welcome to ABC Hostel
+Asif -> room 0-1
+Bijoy -> room 1-2
+Room 0-1 taken by Asif
+No room 2-1
+Floor 0: [free] [Asif] 
+Floor 1: [free] [free] [Bijoy] 
+Floor 2: [free] 

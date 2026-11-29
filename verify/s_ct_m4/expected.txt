@@ -1,0 +1,20 @@
+Seat Planner Started
+327: booked (0,1)
+327: booked (1,3)
+327: seat (2,2) does not exist
+327: seat (0,1) already taken
+UIU Main room 327 (7 free)
+[ ][X][ ]
+[ ][ ][ ][X]
+[ ][ ]
+000: booked (0,0)
+327: cancelled (1,3)
+UIU Main room 327 (8 free)
+[ ][X][ ]
+[ ][ ][ ][ ]
+[ ][ ]
+UIU Main room 000 (3 free)
+[X][ ]
+[ ][ ]
+327: nothing to cancel at (2,0)
+Total booked: 2

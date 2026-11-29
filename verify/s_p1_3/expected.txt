@@ -1,0 +1,2 @@
+Total cars: 3
+Last model: Allion

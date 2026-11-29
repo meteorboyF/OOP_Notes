@@ -1,0 +1,8 @@
+Row and seat: Booked seat (1,2)
+Row and seat: Booked seat (0,0)
+Row and seat: Seat (1,2) already booked
+Row and seat: Seat (2,5) does not exist
+Avengers @ Star Cineplex  (O = free, X = booked)
+Row 0: X O O 
+Row 1: O O X O O 
+Row 2: O O O O 

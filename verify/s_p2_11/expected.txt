@@ -1,0 +1,2 @@
+Enter 5 marks: 
+Jannat (42) average 83.0, grade A

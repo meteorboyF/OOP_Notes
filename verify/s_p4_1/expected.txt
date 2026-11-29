@@ -1,0 +1,6 @@
+distance = 5.0
+true
+false
+false
+red inside big? true
+yellow inside big? false

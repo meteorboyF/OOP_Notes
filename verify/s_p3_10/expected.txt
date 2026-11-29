@@ -1,0 +1,10 @@
+Hostel Management System Ready
+A/V floor room, or Q: Allocated 0-1
+A/V floor room, or Q: Allocated 2-3
+A/V floor room, or Q: Room 0-1 is occupied
+A/V floor room, or Q: Vacated 2-3
+A/V floor room, or Q: Room 1-0 is not occupied
+A/V floor room, or Q: Room 1-9 does not exist
+A/V floor room, or Q: Floor 0: _ X _ 
+Floor 1: _ _ 
+Floor 2: _ _ _ _ 
