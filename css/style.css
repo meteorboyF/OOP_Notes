@@ -301,3 +301,13 @@ details.fullrun { margin: 14px 0; border: 1px solid var(--border); border-radius
 details.fullrun summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent-text); }
 pre.out.sin { background: #1b2233; color: #ffe8a3; }
 pre.out.sin::before { content: "INPUT"; }
+details.pitem { padding: 0; }
+details.pitem > summary { list-style: none; cursor: pointer; border-radius: var(--radius); }
+details.pitem > summary::-webkit-details-marker { display: none; }
+details.pitem .chev { color: var(--muted); transition: transform .15s; font-size: .9rem; }
+details.pitem[open] .chev { transform: rotate(180deg); }
+details.pitem[open] { border-color: var(--accent); }
+details.pitem[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; background: var(--accent-soft); }
+details.pitem .pbody { padding: 4px 18px 16px; }
+details.pitem .pbody > .prose:first-child { margin-top: 10px; }
+details.pitem .pfoot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }

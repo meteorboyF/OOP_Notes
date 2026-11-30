@@ -179,9 +179,43 @@
         const ps = OOP.practice.filter(p => p.level === lv);
         if (!ps.length) return '';
         return '<div class="section-head"><h2>' + name + '</h2><span class="muted">' + ps.length + ' problems · ' + d + '</span></div><div class="qlist">' +
-          ps.map((p, i) => '<a class="card qitem" href="#/p/' + p.id + '"><span class="qnum">' + ({ class: 'C', inheritance: 'IN', polymorphism: 'PO', abstract: 'AB', interface: 'IF' }[lv] || lv[0].toUpperCase()) + (i + 1) + '</span><span><span class="ttl">' + esc(p.title) + '</span><br><span class="sub">' + esc(p.short || '') + '</span></span>' +
-            '<span class="badges">' + (p.mid ? '<span class="badge">mid ' + esc(p.mid) + '</span>' : '') + (p.input ? '<span class="badge viz">▶ visualiser</span>' : '') + (done.has(p.id) ? '<span class="done-mark">✅</span>' : '') + '</span></a>').join('') + '</div>';
+          ps.map((p, i) => expandItem(p, ({ class: 'C', inheritance: 'IN', polymorphism: 'PO', abstract: 'AB', interface: 'IF' }[lv] || lv[0].toUpperCase()) + (i + 1),
+            (p.mid ? '<span class="badge">mid ' + esc(p.mid) + '</span>' : '') + (p.input ? '<span class="badge viz">▶ visualiser</span>' : ''))).join('') + '</div>';
       }).join('') + '</div>';
+  }
+
+  // A problem row that expands in place to show the full solution (no page change, no reveal button).
+  function expandItem(p, num, badges) {
+    return '<details class="card pitem" data-pid="' + p.id + '"><summary class="qitem"><span class="qnum">' + esc(num) + '</span><span><span class="ttl">' + esc(p.title) + '</span><br><span class="sub">' + esc(p.short || '') + '</span></span>' +
+      '<span class="badges">' + badges + (done.has(p.id) ? '<span class="done-mark">✅</span>' : '') + '<span class="chev">▾</span></span></summary><div class="pbody"></div></details>';
+  }
+  function expandBody(p) {
+    return '<div class="prose">' + p.prompt + '</div>' +
+      (p.idea ? '<h3>🧠 Idea</h3><div class="prose">' + p.idea + '</div>' : '') +
+      '<h3>✅ Solution</h3>' + solutionHTML(p) +
+      (p.tips && p.tips.length ? '<h3>💡 Tips</h3><ul class="tips-list">' + p.tips.map(t => '<li class="callout tip">' + t + '</li>').join('') + '</ul>' : '') +
+      '<div class="pfoot"><button class="btn small" data-done="' + p.id + '">' + (done.has(p.id) ? '✅ Done' : '☐ Mark as done') + '</button>' +
+      (p.input ? '<a class="btn small primary" href="#/p/' + p.id + '">▶ Open the visualiser</a>' : '<a class="btn small" href="#/p/' + p.id + '">Open on its own page ↗</a>') + '</div>';
+  }
+  function wireExpand() {
+    app.querySelectorAll('details.pitem').forEach(d => d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      const body = d.querySelector('.pbody');
+      if (!body.innerHTML) {
+        const p = OOP.practice.find(x => x.id === d.dataset.pid);
+        body.innerHTML = expandBody(p);
+        wireCopy();
+        const b = body.querySelector('[data-done]');
+        b.onclick = () => {
+          done.has(p.id) ? done.delete(p.id) : done.add(p.id);
+          OOP.save('oop-done', Array.from(done));
+          b.textContent = done.has(p.id) ? '✅ Done' : '☐ Mark as done';
+          updateProgress();
+        };
+      }
+    }));
+    const target = location.hash.split('?open=')[1];
+    if (target) { const d = app.querySelector('details[data-pid="' + target + '"]'); if (d) { d.open = true; d.scrollIntoView(); } }
   }
 
   function solutionHTML(p) {
@@ -201,8 +235,7 @@
       LAB_LEVELS.map(([lv, name, d]) => {
         const ps = all.filter(p => p.level === lv);
         return '<div class="section-head"><h2>' + name + '</h2><span class="muted">' + ps.length + ' · ' + d + '</span></div><div class="qlist">' +
-          ps.map((p, i) => '<a class="card qitem" href="#/p/' + p.id + '"><span class="qnum">' + p.id.toUpperCase() + '</span><span><span class="ttl">' + esc(p.title) + '</span><br><span class="sub">' + esc(p.short || '') + '</span></span>' +
-            '<span class="badges">' + (p.stdin ? '<span class="badge">Scanner</span>' : '') + (done.has(p.id) ? '<span class="done-mark">✅</span>' : '') + '</span></a>').join('') + '</div>';
+          ps.map(p => expandItem(p, p.id.toUpperCase(), p.stdin ? '<span class="badge">Scanner</span>' : '')).join('') + '</div>';
       }).join('') + '</div>';
   }
 
@@ -218,7 +251,7 @@
       const r = document.getElementById('revealBtn');
       if (r) r.onclick = () => { OOP.save('oop-rev-' + p.id, true); document.getElementById('ans').innerHTML = solutionHTML(p); wireCopy(); };
     });
-    const shown = revealAll || OOP.load('oop-rev-' + p.id, false);
+    const shown = true;   // practice solutions are always shown directly
     return '<div class="page wide"><div class="crumbs">' + (p.level.startsWith('lab-') ? '<a href="#/lab">Lab CT 1</a>' : '<a href="#/practice">Practice</a>') + ' › ' + LEVEL_NAME[p.level] + '</div>' +
       '<h1>' + esc(p.title) + '</h1><div class="badges"><span class="badge ' + (['basic', 'medium', 'hard'].includes(p.level) ? p.level : 'code') + '">' + LEVEL_NAME[p.level] + '</span>' + (p.mid ? '<span class="badge">asked in mid ' + esc(p.mid) + '</span>' : '') +
       (p.complexity ? '<span class="badge">' + esc(p.complexity) + '</span>' : '') +
@@ -286,8 +319,8 @@
     else if (parts[0] === 'questions') html = questionsPage(TOPIC_NAME[parts[1]] ? parts[1] : 'class');
     else if (parts[0] === 'q') { html = questionPage(parts[1]); const q = qById(parts[1]); nav = q ? 'questions/' + q.topic : ''; }
     else if (parts[0] === 'papers') html = papersPage();
-    else if (parts[0] === 'practice') html = practicePage();
-    else if (parts[0] === 'lab') html = labPage();
+    else if (parts[0] === 'practice') { html = practicePage(); setTimeout(wireExpand); }
+    else if (parts[0] === 'lab') { html = labPage(); setTimeout(wireExpand); }
     else if (parts[0] === 'p') { html = practiceDetail(parts[1]); const pp = OOP.practice.find(x => x.id === parts[1]); nav = pp && pp.level.startsWith('lab-') ? 'lab' : 'practice'; }
     else if (parts[0] === 'cheatsheet') html = cheatsheet();
     else if (parts[0] === 'search') html = searchPage(decodeURIComponent((qs || '').replace(/^q=/, '')));
