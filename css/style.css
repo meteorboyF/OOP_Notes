@@ -291,7 +291,7 @@ table.heat .hc.on { background: var(--accent); color: #fff; }
 .learn-wrap .toc { font-size: .85rem; border-left: 2px solid var(--border); padding-left: 12px; align-self: start; }
 .learn-wrap .toc a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0; }
 .learn-wrap .toc a:hover { color: var(--accent-text); }
-@media (max-width: 1100px) { .learn-wrap { grid-template-columns: 1fr; } .learn-wrap .toc { display: none; } }
+@media (max-width: 1100px) { .learn-wrap { grid-template-columns: minmax(0, 1fr); } .learn-wrap .toc { display: none; } }
 .prose h2 { padding-top: 10px; border-top: 1px solid var(--border); }
 .prose h2:first-of-type { border-top: 0; }
 .related { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -1,0 +1,8 @@
+Wrote: Hello
+Wrote: OOP lab
+File content:
+Hello
+OOP lab
+File content:
+Hello
+OOP lab

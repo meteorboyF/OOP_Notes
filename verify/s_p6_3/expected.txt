@@ -1,0 +1,12 @@
+For 3 day(s):
+  Car   DHA-1234  9000.00
+  Bike  DHA-55    2040.00
+  Truck CTG-900   15500.00
+For 7 day(s):
+  Car   DHA-1234  18900.00
+  Bike  DHA-55    4760.00
+  Truck CTG-900   35500.00
+For 0 day(s):
+  Car   DHA-1234  0.00
+  Bike  DHA-55    0.00
+  Truck CTG-900   0.00

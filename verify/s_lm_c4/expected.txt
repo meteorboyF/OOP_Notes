@@ -1,0 +1,7 @@
+Color: Red
+Rectangle area: 20.0
+Rectangle perimeter: 18.0
+Blue rectangle, length still 4.0
+Color: Green
+Circle area: 12.57
+Circle circumference: 12.57

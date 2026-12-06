@@ -11,6 +11,7 @@ Study site for the UIU CSE 1115 Object Oriented Programming mid-term, built from
 - **Step-by-step visualiser**: steps through the code showing the stack, the heap, static variables, reference arrows, garbage-collectable objects and console output.
 - **Practice problems**: the course practice sheets solved: Class & Object (with traces), Inheritance, Polymorphism, Abstract Class, Interface, plus 32 array problems (basic → medium → hard) whose visualisers run on input you type.
 - **Exam cheat-sheet**: every trap that has appeared in a paper, on one page.
+- **Lab Mid (CSE 1116)**: topic-wise notes for Labs 4–5 (encapsulation, inheritance and super, overriding, overloading, abstract classes, polymorphic arrays, objects holding arrays of objects) with a visualiser and the exam template; the Set A, Set B and Summer 2025 lab mid papers solved, a mock lab mid, 8 predict-the-output drills, the Class 4 code and Problem Sets 05–07 solved.
 - **Lab CT 1 (CSE 1116)**: topic-wise notes for Lab Classes 1–3 with the instructor's code, both previous CT1 papers solved, 4 mock CTs, 12 predict-the-output drills and Problem Sets 01–04 solved (Scanner programs tested with sample input).
 
 ## Verified answers

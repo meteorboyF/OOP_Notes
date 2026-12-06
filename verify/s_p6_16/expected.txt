@@ -1,0 +1,11 @@
+Home loan amount and rate: Car loan amount and rate: 
+amount 5000000 at 8.0%, EMI 33333.33
+amount 1500000 at 10.0%, EMI 12600.00
+Invalid amount -1000.0
+Invalid rate -0.05
+Type      Details                       EMI
+HomeLoan  amount 5000000 at 8.0%   33333.33
+CarLoan   amount 1500000 at 10.0%   12600.00
+Total EMI: 45933.33
+Home loan with benefits
+Car loan: processing fee included

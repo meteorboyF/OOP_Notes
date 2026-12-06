@@ -1,0 +1,5 @@
+fancy int 3
+double 3.0
+fancy int 65
+String 3
+String 73

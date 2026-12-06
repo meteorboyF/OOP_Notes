@@ -1,0 +1,9 @@
+Title: Gitanjali, Author: Unknown, Issued: false
+Title: Clean Code, Author: Robert Martin, Issued: false
+Title: Lalsalu, Author: Unknown, Issued: false
+Book already issued: Clean Code
+Book is not issued: Lalsalu
+After changes:
+Title: Gitanjali, Author: Unknown, Issued: false
+Title: Clean Code, Author: Robert Martin, Issued: true
+Title: Lalsalu, Author: Unknown, Issued: false

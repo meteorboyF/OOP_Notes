@@ -1,0 +1,15 @@
+Clerk Jamal, ID: 2, Desk: D-12
+Name cannot be empty
+Clerk Jamal Uddin, ID: 2, Desk: D-12
+--- Staff summary (2) ---
+1. Professor Dr. Rahman, ID: 1, Field: AI
+2. Clerk Jamal Uddin, ID: 2, Desk: D-12
+--- Staff summary (4) ---
+1. Professor Dr. Rahman, ID: 1, Field: AI
+2. Clerk Jamal Uddin, ID: 2, Desk: D-12
+3. Professor Dr. Sultana, ID: 3, Field: Networks
+4. Clerk Karim, ID: 4, Desk: D-07
+Dr. Rahman researches AI
+Jamal Uddin sits at desk D-12
+Dr. Sultana researches Networks
+Karim sits at desk D-07

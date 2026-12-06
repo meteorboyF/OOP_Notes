@@ -1,0 +1,10 @@
+Ayan (Roll 101) Marks: 80 85 90 CGPA: 2.83
+Bristy (Roll 102) Marks: 70 75 72 CGPA: 2.41
+Chayan (Roll 103) Marks: 88 92 95 CGPA: 3.06
+Graduate (Roll 900) Marks: 100 100 100 CGPA: 3.33
+  Research topic: Machine Learning
+Graduate (Roll 900) Marks: 100 100 100 CGPA: 3.33
+  Research topic: Computer Vision
+Average of Ayan: 85.00
+Average of Ayan and Bristy: 78.67
+CGPA of Chayan: 3.055555555555556

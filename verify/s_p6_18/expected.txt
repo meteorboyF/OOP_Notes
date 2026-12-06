@@ -1,0 +1,9 @@
+4891 Machine Learning [online: Coursera, 11 weeks]      fee   5500.0
+1115 OOP [room B101, Sun/Tue 8:30]                      fee  19500.0
+3522 Web Dev [online: Udemy, 6 weeks]                   fee   3000.0
+4891 Machine Learning [online: Coursera, 11 weeks]
+  Platform: Coursera
+1115 OOP [room B101, Sat/Mon 11:10]
+  Classroom: B101
+3522 Web Dev [online: Udemy, 8 weeks]
+  Platform: Udemy

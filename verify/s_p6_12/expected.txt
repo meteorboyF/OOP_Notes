@@ -1,0 +1,10 @@
+Bus CityA->CityB 100 km, seat B001, fare 100.00
+Train CityA->CityB 100 km, seat T002, fare 50.00
+Flight CityA->CityB 100 km, seat F003, fare 800.00
+Bus CityB->CityC 180 km, seat B004, fare 180.00
+Train CityB->CityC 180 km, seat T005, fare 90.00
+Flight CityB->CityC 180 km, seat F006, fare 1040.00
+Bus: unknown route CityA -> Mars
+Train: unknown route CityA -> Mars
+Flight: unknown route CityA -> Mars
+Total fares collected: 2260.00

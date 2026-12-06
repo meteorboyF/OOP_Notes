@@ -1,0 +1,3 @@
+Credit card total: 1020.00
+PayPal total: 1040.00
+Cash total: 1000.00

@@ -1,0 +1,6 @@
+Walton Fan ON
+  spinning at speed 3
+Walton Fan OFF
+Samsung WashingMachine ON
+  washing, rinsing, spinning
+Samsung WashingMachine OFF

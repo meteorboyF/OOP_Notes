@@ -1,0 +1,8 @@
+Type: Car
+  1500 cc, 12.0 km/l
+Type: Bike
+  150 cc, 40.0 km/l
+Type: Car
+  1000 cc, 18.0 km/l
+Type: Bike
+  110 cc, 54.5 km/l

@@ -1,0 +1,9 @@
+OnlineCheckout bill: 1810.00
+  Online order, paid by N/A: 1810.00
+OfflineCheckout bill: 1837.50
+  Store Dhanmondi, Cash: 1837.50
+GiftCheckout bill: 1860.00
+  Online order, paid by N/A: 1860.00
+Credit: 1837.15
+Debit with reward: 1710.00
+Online order, paid by Debit card ****8888: 1810.00

@@ -1,0 +1,6 @@
+Nadia (Manager): 105000.0
+Rahim (Developer): 78000.0
+Sumi (Developer): 71000.0
+Before raise: 70000.0
+Invalid salary -5.0
+After raise: 80000.0, total 88000.0

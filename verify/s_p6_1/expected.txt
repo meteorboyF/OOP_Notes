@@ -1,0 +1,6 @@
+Invalid deposit: -200.0
+Withdrawal of 25000.0 refused
+Savings 6-month interest 1109.21, projected 56109.21
+Current 6-month interest -525.00, projected 14475.00
+SavingsAccount [S-001] balance 55000.00, interest(6) = 1109.21
+CurrentAccount [C-001] balance 15000.00, interest(6) = -525.00

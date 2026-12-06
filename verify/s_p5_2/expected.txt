@@ -1,0 +1,5 @@
+Cuboid volume 24.0, surface 52.0
+Sphere volume 113.10, surface 113.10
+Cuboid: 24.00
+Sphere: 113.10
+Shape3D: 6.00

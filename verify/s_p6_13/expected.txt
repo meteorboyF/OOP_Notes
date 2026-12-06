@@ -1,0 +1,12 @@
+Before: Mushfiq (36) runs 7000, wickets 0
+After:  Mushfiq (36) runs 7100, wickets 0
+Type       | Stats
+Cricket    | Shakib (37) runs 7500, wickets 300
+Cricket    | Mushfiq (36) runs 7100, wickets 0
+Football   | Jamal (34) goals 12, assists 20
+Football   | Topu (30) goals 5, assists 8
+Shakib: this player is a cricket specialist
+Mushfiq: this player is a cricket specialist
+Jamal: this player is a football specialist
+Topu: this player is a football specialist
+Total runs 14600, total goals 17

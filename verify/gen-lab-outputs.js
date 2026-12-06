@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const ctx = { console, CSS: { escape: s => s }, requestAnimationFrame() {} };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/lab-code.js', 'js/data/lab-ps1.js', 'js/data/lab-ps2.js', 'js/data/lab-ps34.js']) {
+for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/lab-code.js', 'js/data/lab-ps1.js', 'js/data/lab-ps2.js', 'js/data/lab-ps34.js', 'js/data/lab-mid-notes.js', 'js/data/lab-mid.js', 'js/data/lab-mid-ps.js']) {
   if (fs.existsSync(path.join(root, f))) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const out = {};

@@ -191,6 +191,13 @@ public class DoubleArray {
     tips: ['Always write <code>int[] a</code> (brackets on the type). It is clearer and is the Java style.']
   });
 
+  Q({
+    id: '173-q4a', paper: '173', qno: '4(a)', marks: 1, topic: 'array', sub: ['array-1d'], type: 'theory',
+    title: 'int c[], x  vs  int[] c, x (Fall 2017)',
+    prompt: '<p>What is the difference between <code>int c[], x</code> and <code>int[] c, x</code>? (Repeated in Fall 2018 Q1(b).)</p>',
+    answer: { html: '<p><code>int c[], x;</code> → c is an int array, <b>x is a plain int</b>. <code>int[] c, x;</code> → <b>both</b> c and x are int arrays. Brackets after the type apply to every variable on the line; brackets after a name apply to that name only.</p><p>Full answer: <a href="#/q/183-q1b">Fall 2018 Q1(b)</a>.</p>' }
+  });
+
   // ======================= Jagged int arrays =======================
   function jaggedQ(id, paper, qno, marks, rows, start, sameAs) {
     const total = rows.reduce((a, b) => a + b, 0);
@@ -247,6 +254,8 @@ public class Jagged {
   }
   jaggedQ('173-q6a', '173', '6(a)', 2, [1, 2, 3, 4], 0, 'Fall 2018 Q1(c)');
   jaggedQ('182-q1a', '182', '1(a)', 2, [4, 3, 2, 1], 1, 'Summer 2019 Q3(a)');
+  jaggedQ('183-q1c', '183', '1(c)', 2, [1, 2, 3, 4], 0, 'Fall 2017 Q6(a)');
+  jaggedQ('192-q3a', '192', '3(a)', 2, [4, 3, 2, 1], 1, 'Summer 2018 Q1(a)');
 
   // ======================= Summer 2020 Q2(C): Student array =======================
   (function () {

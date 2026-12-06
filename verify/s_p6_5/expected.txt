@@ -1,0 +1,5 @@
+Rectangle: 24.00
+Circle: 28.27
+Triangle: 5.00
+Square area(5): 25
+Rectangle area(3, 7): 21

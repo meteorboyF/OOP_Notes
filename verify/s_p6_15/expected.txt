@@ -1,0 +1,8 @@
+Rina: base 50000, bonus 10000
+Tanvir: base 28000, bonus 2000
+Total bonuses: 12000
+Rina: base 55000, bonus 11000
+  (permanent staff)
+Tanvir: base 32000, bonus 5000
+  (contract staff)
+Total bonuses: 16000

@@ -1,0 +1,10 @@
+#1 Headphones 3500.00 Tk, Warranty: 12 months
+#2 T-shirt 800.00 Tk, Size: M
+Invalid price -100.0 for T-shirt
+#1 Headphones 3150.00 Tk, Warranty: 12 months
+#2 T-shirt 800.00 Tk, Size: M
+Sorted by price:
+  #2 T-shirt 800.00 Tk, Size: M
+  #4 Jacket 1100.00 Tk, Size: L
+  #1 Headphones 3150.00 Tk, Warranty: 12 months
+  #3 Phone 25000.00 Tk, Warranty: 24 months

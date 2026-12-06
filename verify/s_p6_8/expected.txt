@@ -1,0 +1,6 @@
+Dog: Woof
+Cat: Meow
+Cow: Moo
+Dog: Woof
+Animal: Some sound
+Chorus: Woof Meow Moo Woof Some sound

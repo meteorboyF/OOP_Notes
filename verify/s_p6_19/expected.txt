@@ -1,0 +1,10 @@
+Invalid age -8
+Name cannot be empty
+=== Hospital summary ===
+Name: Rafiq, Age: 60, Disease: Diabetes
+  -> Patient requires special care
+Name: Dr. Nasrin, Age: 45, Specialization: Endocrinology
+  -> Doctor available for consultation
+Name: Lima, Age: 9, Disease: Asthma
+  -> Patient requires special care
+Dr. Nasrin is consulting Rafiq for Diabetes

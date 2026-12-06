@@ -1,0 +1,19 @@
+Student: Alice, 20, CSE
+Student: Bob, 21, BBA
+Student: Charles, 22, EEE
+Student: Dan, 23, Economics
+Professor: Dr. Einstein, 50, Engineering
+Professor: Dr. Gates, 55, Business
+Course: CSE1115 - Object Oriented Programming
+Course: CSE2215 - TBD
+Invalid grade -10.0 ignored
+Invalid grade 150.0 ignored
+Alice enrolled in Object Oriented Programming under Dr. Einstein: 90.0
+Charles enrolled in TBD under Dr. Einstein: Pending
+Bob enrolled in Object Oriented Programming under Dr. Gates: Pending
+Thesis students of Dr. Einstein:
+  Student: Alice, 20, CSE
+  Student: Charles, 22, EEE
+Thesis students of Dr. Gates:
+  Student: Bob, 21, BBA
+  Student: Dan, 23, Economics

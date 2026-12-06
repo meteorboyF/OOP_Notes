@@ -1,0 +1,18 @@
+Patient: Alice, 10, Fever
+Patient: Bob, 11, Common Cold
+Patient: Charles, 12, Stomach Pain
+Patient: Dan, 13, Food Poisoning
+Doctor: Dr. Einstein, 50, Medicine
+Doctor: Dr. Gates, 52, Gastroenterology
+Treatment: X12 - Antibiotics
+Treatment: Y07 - General Checkup
+Invalid fee -10.0 ignored
+Alice treated by Dr. Einstein for Antibiotics: 900.0
+Bob treated by Dr. Einstein for General Checkup: Pending
+Charles treated by Dr. Gates for General Checkup: 0.0
+Patients of Dr. Einstein:
+  Patient: Alice, 10, Fever
+  Patient: Bob, 11, Common Cold
+Patients of Dr. Gates:
+  Patient: Charles, 12, Stomach Pain
+  Patient: Dan, 13, Food Poisoning

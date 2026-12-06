@@ -2148,4 +2148,53 @@ public class Product {
       html: '<p>“Getters and setters, but no changes from outside” → public getters, <b>private</b> setters. (Leaving the setters out entirely is also accepted.)</p>'
     }
   });
+
+  // ======================= Spring 2022 Q5(a) =======================
+  Q({
+    id: '221-q5a', paper: '221', qno: '5(a)', marks: 2, topic: 'class', sub: ['access'], type: 'fix',
+    title: 'pack1.A used from pack2.B: import + access specifier',
+    prompt: '<p>Class A is in package <code>pack1</code> and has a field <code>x</code> with no access specifier. Class B is in package <code>pack2</code>. Complete the code: i. create an object of class A (from pack1) in class B; ii. set the access specifier of x in A so it is accessible in B’s package.</p>',
+    given: code`
+package pack1;
+class A {
+    int x = 10;
+}
+
+// ---- another file ----
+package pack2;
+public class B {
+    public static void main(String[] args) {
+        // i. create an object of A here
+        // print x
+    }
+}`,
+    answer: {
+      code: code`
+// File pack1/A.java
+package pack1;
+public class A {              // the class itself must be public to be seen from another package
+    public int x = 10;        // public: accessible from any package
+}
+
+// File pack2/B.java
+package pack2;
+import pack1.A;               // (or write pack1.A everywhere)
+
+public class B {
+    public static void main(String[] args) {
+        A obj = new A();      // i. object of A from pack1
+        System.out.println(obj.x);
+    }
+}`,
+      output: '10',
+      html: `<table><tr><th>Modifier on x</th><th>Same class</th><th>Same package</th><th>Subclass in another package</th><th>Any other package</th></tr>
+<tr><td><code>private</code></td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+<tr><td>(default, none)</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+<tr><td><code>protected</code></td><td>✔</td><td>✔</td><td>✔ (through inheritance)</td><td>✘</td></tr>
+<tr><td><code>public</code></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr></table>
+<p>B is <b>not</b> a subclass of A, so <code>protected</code> isn’t enough: x must be <b>public</b>. Class A must also be <b>public</b>, otherwise <code>import pack1.A</code> fails with “A is not public in pack1; cannot be accessed from outside package”.</p>`
+    },
+    traps: ['Default (no modifier) = package-private: visible only inside pack1.', 'If B were declared <code>class B extends A</code>, protected would also work through inheritance.'],
+    tips: ['Two steps for cross-package use: <code>import</code> the class, and make both the class and the member <code>public</code>.']
+  });
 })();

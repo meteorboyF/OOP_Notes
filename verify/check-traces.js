@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console, CSS: { escape: s => s }, requestAnimationFrame: () => {} };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/concepts.js', 'js/data/concepts-2.js', 'js/data/q-class.js', 'js/data/q-class-2.js', 'js/data/q-array.js', 'js/data/q-oop.js', 'js/data/q-oop-2.js', 'js/data/practice.js', 'js/data/practice-class.js', 'js/data/practice-oop.js', 'js/data/lab-outputs.js', 'js/data/lab-notes.js', 'js/data/lab-code.js', 'js/data/lab-ps1.js', 'js/data/lab-ps2.js', 'js/data/lab-ps34.js']) {
+for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/concepts.js', 'js/data/concepts-2.js', 'js/data/q-class.js', 'js/data/q-class-2.js', 'js/data/q-array.js', 'js/data/q-oop.js', 'js/data/q-oop-2.js', 'js/data/practice.js', 'js/data/practice-class.js', 'js/data/practice-oop.js', 'js/data/lab-outputs.js', 'js/data/lab-notes.js', 'js/data/lab-code.js', 'js/data/lab-ps1.js', 'js/data/lab-ps2.js', 'js/data/lab-ps34.js', 'js/data/lab-mid-notes.js', 'js/data/lab-mid.js', 'js/data/lab-mid-ps.js']) {
   const p = path.join(root, f);
   if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
 }

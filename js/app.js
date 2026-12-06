@@ -5,7 +5,8 @@
   const TYPE_LABEL = { output: 'Write the output', code: 'Write code', fix: 'Find & fix errors', theory: 'Short answer' };
   const paperOrder = Object.keys(PAPERS);
   const TOPIC_NAME = { class: 'Class & Object', array: 'Arrays', oop: 'Inheritance & Polymorphism' };
-  const LEVEL_NAME = { class: 'Class & Object', basic: 'basic', medium: 'medium', hard: 'hard', inheritance: 'Inheritance', polymorphism: 'Polymorphism', abstract: 'Abstract class', interface: 'Interface', 'lab-class': 'Lab class code', 'lab-ct': 'CT papers & mocks', 'lab-quick': 'Predict the output', 'lab-ps1': 'Problem Set 01', 'lab-ps2': 'Problem Set 02', 'lab-ps3': 'Problem Set 03', 'lab-ps4': 'Problem Set 04' };
+  const LEVEL_NAME = { class: 'Class & Object', basic: 'basic', medium: 'medium', hard: 'hard', inheritance: 'Inheritance', polymorphism: 'Polymorphism', abstract: 'Abstract class', interface: 'Interface', 'lab-class': 'Lab class code', 'lab-ct': 'CT papers & mocks', 'lab-quick': 'Predict the output', 'lab-ps1': 'Problem Set 01', 'lab-ps2': 'Problem Set 02', 'lab-ps3': 'Problem Set 03', 'lab-ps4': 'Problem Set 04', 'lm-class': 'Lab class 4 code', 'lm-paper': 'Lab mid papers & mocks', 'lm-quick': 'Predict the output', 'lm-ps5': 'Problem Set 05', 'lm-ps6': 'Problem Set 06', 'lm-ps7': 'Problem Set 07' };
+  const LABMID_LEVELS = [['lm-paper', '📝 Past Lab Mid papers + mock', 'Set A (University), Set B (Hospital), Summer 2025 (Student Management) solved, plus a mock in the same format.'], ['lm-class', '🧑‍🏫 Code from Lab Class 4', 'Encapsulation (private, getters/setters, private helper) and inheritance (extends, super).'], ['lm-quick', '⚡ Predict the output', 'Constructor order, overriding vs overloading, polymorphic arrays, casting.'], ['lm-ps5', '📗 Problem Set 05: Shape2D hierarchy', 'Rectangle, Circle, Triangle, Shape3D, Sphere, Cuboid reusing the parent’s methods.'], ['lm-ps6', '📘 Problem Set 06: OOP principles scenarios', '20 problems: encapsulation, inheritance, overriding, overloading, polymorphic arrays.'], ['lm-ps7', '📙 Problem Set 07: Abstract classes & interfaces', '10 problems.']];
   const LAB_LEVELS = [['lab-class', '🧑‍🏫 Code from Lab Classes 1–3', 'Every program your instructor wrote in class, with its real output.'], ['lab-ct', '📝 Past CT1 papers + mock CTs', 'Set A and Set B solved, then mock CTs in the same format. Do these under time.'], ['lab-quick', '⚡ Predict the output', 'Short tracing drills on static, blocks, constructors, references, arrays and Scanner.'], ['lab-ps1', '📗 Problem Set 01: Beginner', 'One concept per problem: class, static, final, blocks, constructors, arrays, Scanner, Math.'], ['lab-ps2', '📘 Problem Set 02: Scenario-based', 'Several concepts combined in small real-world programs.'], ['lab-ps3', '📙 Problem Set 03: Extended scenarios', 'Bigger programs with a separate Main class.'], ['lab-ps4', '📕 Problem Set 04: Point, Circle, Rectangle, Flag', 'Classes that use other classes (composition) + geometry.']];
 
   const done = new Set(OOP.load('oop-done', []));
@@ -59,7 +60,7 @@
       '<div class="stat"><b>' + OOP.practice.length + '</b><span>practice problems</span></div>' +
       '<div class="stat"><b>' + nt + '</b><span>interactive visualisers</span></div>' +
       '<div class="stat"><b>24</b><span>papers analysed</span></div></div></div>' +
-      '<div class="callout tip" style="margin-top:16px"><b class="t">🧪 Lab CT 1 tomorrow?</b>Start with the <a href="#/learn/lab-ct1">Lab CT 1 notes</a> (topic-wise notes + study order), then the <a href="#/lab">Lab CT 1 practice</a> (past CT1 papers, mock CTs, Problem Sets 01–04 solved).</div>' +
+      '<div class="callout tip" style="margin-top:16px"><b class="t">🧪 Lab (CSE 1116)</b><b>Lab Mid:</b> <a href="#/learn/lab-mid">Lab Mid notes</a> (encapsulation, inheritance, super, overriding, overloading, abstract, polymorphic arrays + the exam template), then <a href="#/labmid">Lab Mid practice</a> (Set A, Set B, Summer 2025 solved, a mock, drills, Problem Sets 05–07).<br><b>Lab CT 1:</b> <a href="#/learn/lab-ct1">notes</a> and <a href="#/lab">practice</a> (past CT1 papers, mock CTs, Problem Sets 01–04).</div>' +
       '<h2>Start here</h2><div class="grid cols-3">' +
       tile('#/learn/java-basics', '☕ Java basics', 'Lectures 1–2: JVM & bytecode, data types, casting, naming rules, loops, break/continue.') +
       tile('#/learn/class-object', '📦 Class & Object', 'Lecture 3: constructors, this(), static, init order, scope, references, GC, packages, recursion, varargs.') +
@@ -226,6 +227,18 @@
       (p.explain ? '<h3>Why</h3><div class="prose">' + p.explain + '</div>' : '');
   }
 
+  function labMidPage() {
+    const all = OOP.practice.filter(p => p.level.startsWith('lm-'));
+    const n = all.filter(p => done.has(p.id)).length;
+    return '<div class="page"><h1>🧪 Lab Mid: practice</h1>' +
+      '<p class="muted">The lab mid covers Labs 1–5: everything from CT1 plus encapsulation, inheritance, method overriding, method overloading and abstract classes. The papers are one big multi-class design question (~25 marks). Click any problem to open its solution. Read the <a href="#/learn/lab-mid">Lab Mid notes</a> first. Done: <b>' + n + '</b> / ' + all.length + '.</p>' +
+      LABMID_LEVELS.map(([lv, name, d]) => {
+        const ps = all.filter(p => p.level === lv);
+        return '<div class="section-head"><h2>' + name + '</h2><span class="muted">' + ps.length + ' · ' + d + '</span></div><div class="qlist">' +
+          ps.map(p => expandItem(p, p.id.toUpperCase(), p.stdin ? '<span class="badge">Scanner</span>' : '')).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+
   function labPage() {
     const all = OOP.practice.filter(p => p.level.startsWith('lab-'));
     const n = all.filter(p => done.has(p.id)).length;
@@ -252,7 +265,7 @@
       if (r) r.onclick = () => { OOP.save('oop-rev-' + p.id, true); document.getElementById('ans').innerHTML = solutionHTML(p); wireCopy(); };
     });
     const shown = true;   // practice solutions are always shown directly
-    return '<div class="page wide"><div class="crumbs">' + (p.level.startsWith('lab-') ? '<a href="#/lab">Lab CT 1</a>' : '<a href="#/practice">Practice</a>') + ' › ' + LEVEL_NAME[p.level] + '</div>' +
+    return '<div class="page wide"><div class="crumbs">' + (p.level.startsWith('lab-') ? '<a href="#/lab">Lab CT 1</a>' : p.level.startsWith('lm-') ? '<a href="#/labmid">Lab Mid</a>' : '<a href="#/practice">Practice</a>') + ' › ' + LEVEL_NAME[p.level] + '</div>' +
       '<h1>' + esc(p.title) + '</h1><div class="badges"><span class="badge ' + (['basic', 'medium', 'hard'].includes(p.level) ? p.level : 'code') + '">' + LEVEL_NAME[p.level] + '</span>' + (p.mid ? '<span class="badge">asked in mid ' + esc(p.mid) + '</span>' : '') +
       (p.complexity ? '<span class="badge">' + esc(p.complexity) + '</span>' : '') +
       '<button class="btn small done-toggle" id="doneBtn">' + (done.has(p.id) ? '✅ Done' : '☐ Mark as done') + '</button></div>' +
@@ -321,7 +334,8 @@
     else if (parts[0] === 'papers') html = papersPage();
     else if (parts[0] === 'practice') { html = practicePage(); setTimeout(wireExpand); }
     else if (parts[0] === 'lab') { html = labPage(); setTimeout(wireExpand); }
-    else if (parts[0] === 'p') { html = practiceDetail(parts[1]); const pp = OOP.practice.find(x => x.id === parts[1]); nav = pp && pp.level.startsWith('lab-') ? 'lab' : 'practice'; }
+    else if (parts[0] === 'labmid') { html = labMidPage(); setTimeout(wireExpand); }
+    else if (parts[0] === 'p') { html = practiceDetail(parts[1]); const pp = OOP.practice.find(x => x.id === parts[1]); nav = pp && pp.level.startsWith('lab-') ? 'lab' : pp && pp.level.startsWith('lm-') ? 'labmid' : 'practice'; }
     else if (parts[0] === 'cheatsheet') html = cheatsheet();
     else if (parts[0] === 'search') html = searchPage(decodeURIComponent((qs || '').replace(/^q=/, '')));
     else html = notFound();

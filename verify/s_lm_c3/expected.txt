@@ -1,0 +1,4 @@
+R1 Area: 500.0
+R1 Perimeter: 120.0
+C1 Area: 314.1592653589793
+C1 Perimeter: 62.83185307179586

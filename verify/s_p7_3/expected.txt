@@ -1,0 +1,5 @@
+Dog says Woof, lives in Home
+  Dog fetches the ball
+Lion says Roar, lives in Savanna
+Cat says Meow, lives in Home
+  Cat chases a laser

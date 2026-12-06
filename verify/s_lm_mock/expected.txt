@@ -1,0 +1,18 @@
+Invalid age for Sara: 150
+Member: Rafi, 19, M-01
+Member: Sara, 0, M-02
+Member: Tanim, 21, M-03
+Librarian: Mr. Karim, 40, Morning
+Librarian: Ms. Laila, 35, Evening
+Librarians: 2
+List full, cannot add Uma
+Book: Effective Java by Joshua Bloch (978-0134685991)
+Book: Folk Tales by Anonymous (111-2223334445)
+Rafi borrowed Effective Java from Mr. Karim: 15.0
+Tanim borrowed Folk Tales from Ms. Laila: Not returned
+Sara borrowed Folk Tales from Mr. Karim: 0.0
+Mr. Karim helped 3 member(s):
+  Member: Rafi, 19, M-01
+  Member: Sara, 0, M-02
+  Member: Tanim, 21, M-03
+Ms. Laila helped 0 member(s):

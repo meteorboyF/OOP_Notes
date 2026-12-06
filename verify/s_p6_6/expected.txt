@@ -1,0 +1,4 @@
+Invalid age -3 for Mitu
+Invalid age 130 for Mr. Hasan
+Student Mitu (16), grade Class 10
+Teacher Mr. Hasan (42), teaches Physics
