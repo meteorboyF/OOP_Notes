@@ -1,0 +1,3 @@
+20
+Via object: 10
+Sum: 12

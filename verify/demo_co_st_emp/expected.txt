@@ -1,0 +1,4 @@
+Initial count: 0
+1 | Alice | NextGenAI
+2 | Bob | NextGenAI
+Total employees: 2

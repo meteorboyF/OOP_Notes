@@ -532,6 +532,160 @@ public class Account {
     ]
   });
 
+  T('co-st-emp', {
+    code: code`
+public class Employee {
+    String name;                        // instance: a separate copy per object
+    int empId;                          // instance: a separate copy per object
+    static String company = "TechCorp"; // static: ONE shared copy for all objects
+    static int count = 0;               // static counter shared by all objects
+
+    public Employee(String name) {
+        this.name = name;
+        count++;                        // increments the single shared counter
+        this.empId = count;             // copies its current value into this object
+    }
+
+    void display() {
+        System.out.println(empId + " | " + name + " | " + company);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Initial count: " + Employee.count);
+
+        Employee e1 = new Employee("Alice");
+        Employee e2 = new Employee("Bob");
+
+        e1.company = "NextGenAI";       // changes it for ALL objects
+
+        e1.display();
+        e2.display();
+        System.out.println("Total employees: " + Employee.count);
+    }
+}`,
+    expect: 'Initial count: 0\n1 | Alice | NextGenAI\n2 | Bob | NextGenAI\nTotal employees: 2',
+    steps: [
+      S('static String company = "TechCorp";', 'Employee contains main, so the JVM loads it <b>before</b> main runs. Static variables are created once, in the class’s own area, not inside any object.', ['s', 'Employee', 'company', '"TechCorp"']),
+      S('static int count = 0;', '', ['s', 'Employee', 'count', '0']),
+      S('public static void main', 'No Employee object exists yet…', ['call', 'main()']),
+      S('System.out.println("Initial count: "', '…but static variables can already be used, through the class name.', ['p', 'Initial count: 0']),
+      S('Employee e1 = new Employee("Alice");', 'The object gets only the <b>instance</b> fields: name and empId.', ['new', 'a', 'Employee', { name: 'null', empId: '0' }], ['call', 'Employee(String name)', { this: '@a', name: '"Alice"' }]),
+      S('this.name = name;', '', ['f', 'a', 'name', '"Alice"']),
+      S('count++;', 'One shared counter: 0 → 1.', ['s', 'Employee', 'count', '1']),
+      S('this.empId = count;', 'The object keeps its <b>own copy</b> of the current number.', ['f', 'a', 'empId', '1']),
+      S('Employee e2 = new Employee("Bob");', '', ['ret'], ['v', 'e1', '@a'], ['new', 'b', 'Employee', { name: 'null', empId: '0' }], ['call', 'Employee(String name)', { this: '@b', name: '"Bob"' }]),
+      S('this.name = name;', '', ['f', 'b', 'name', '"Bob"']),
+      S('count++;', 'The same counter Alice’s constructor used: 1 → 2.', ['s', 'Employee', 'count', '2']),
+      S('this.empId = count;', '', ['f', 'b', 'empId', '2']),
+      S('e1.company = "NextGenAI";', 'Written through e1, but <code>company</code> is static: there is only one, so this changes it for <b>every</b> Employee. (Better style: <code>Employee.company</code>.)', ['ret'], ['v', 'e2', '@b'], ['s', 'Employee', 'company', '"NextGenAI"']),
+      S('e1.display();', '', ['call', 'display()', { this: '@a' }]),
+      S('System.out.println(empId', 'empId and name come from <b>this</b> object; company comes from the shared box.', ['p', '1 | Alice | NextGenAI']),
+      S('e2.display();', '', ['ret'], ['call', 'display()', { this: '@b' }]),
+      S('System.out.println(empId', 'Bob never touched company, yet he sees NextGenAI too.', ['p', '2 | Bob | NextGenAI']),
+      S('System.out.println("Total employees: "', '', ['ret'], ['p', 'Total employees: 2'])
+    ]
+  });
+
+  T('co-st-calc', {
+    code: code`
+public class Calculator {
+    int instanceVal = 10;           // one copy per object
+    static int staticVal = 20;      // one copy, shared
+
+    static int add(int a, int b) {
+        System.out.println(staticVal);         // OK: static using static
+        // System.out.println(instanceVal);    // ERROR: non-static variable cannot be referenced from a static context
+        // display();                          // ERROR: non-static method cannot be referenced from a static context
+        // System.out.println(this.staticVal); // ERROR: non-static variable this cannot be referenced from a static context
+
+        Calculator c = new Calculator();       // OK: workaround: get an object first
+        System.out.println("Via object: " + c.instanceVal);
+        return a + b;
+    }
+
+    void display() {
+        System.out.println(instanceVal);       // OK: instance using instance
+        System.out.println(staticVal);         // OK: instance using static
+        System.out.println(add(2, 3));         // OK: instance calling static
+    }
+
+    public static void main(String[] args) {
+        int sum = Calculator.add(5, 7);        // called through the class name, no object
+        System.out.println("Sum: " + sum);
+    }
+}`,
+    expect: '20\nVia object: 10\nSum: 12',
+    steps: [
+      S('static int staticVal = 20;', 'The class loads before main: only the static variable is created. instanceVal doesn’t exist yet: it lives inside objects, and there are none.', ['s', 'Calculator', 'staticVal', '20']),
+      S('public static void main', '', ['call', 'main()']),
+      S('int sum = Calculator.add(5, 7);', 'A static method is called through the class. Look at the new frame: there is <b>no <code>this</code></b>, because no object is involved.', ['call', 'add(int a, int b)', { a: '5', b: '7' }]),
+      S('System.out.println(staticVal);@1', 'Static reading static: fine.', ['p', '20']),
+      S('// System.out.println(instanceVal);', 'These three lines would not compile. instanceVal and display() mean <code>this.instanceVal</code> and <code>this.display()</code>, and a static method has no <code>this</code>.'),
+      S('Calculator c = new Calculator();', 'The workaround: make (or receive) an object, then use it explicitly.', ['new', 'o', 'Calculator', { instanceVal: '10' }], ['v', 'c', '@o']),
+      S('System.out.println("Via object: "', '', ['p', 'Via object: 10']),
+      S('return a + b;', '', ['ret'], ['v', 'sum', '12']),
+      S('System.out.println("Sum: "', 'display() is never called here. It is shown to prove that an <b>instance</b> method may use everything: instance fields, static fields and static methods.', ['p', 'Sum: 12'])
+    ]
+  });
+
+  T('co-st-null', {
+    code: code`
+public class NullStaticTrap {
+    static String msg = "Hello Static!";
+    String name = "instance";
+
+    static void greet() {
+        System.out.println("Method called on null reference!");
+    }
+
+    public static void main(String[] args) {
+        NullStaticTrap obj = null;
+
+        System.out.println(obj.msg);   // no NullPointerException!
+        obj.greet();                   // no NullPointerException!
+        // System.out.println(obj.name);  // NullPointerException: an instance field needs an object
+    }
+}`,
+    expect: 'Hello Static!\nMethod called on null reference!',
+    steps: [
+      S('static String msg', '', ['s', 'NullStaticTrap', 'msg', '"Hello Static!"']),
+      S('public static void main', '', ['call', 'main()']),
+      S('NullStaticTrap obj = null;', 'obj points to <b>no object</b>.', ['v', 'obj', 'null']),
+      S('System.out.println(obj.msg);', 'msg is static, so the compiler rewrites <code>obj.msg</code> as <code>NullStaticTrap.msg</code>. It uses only the <b>declared type</b> of obj and never looks at the object, so null doesn’t matter.', ['p', 'Hello Static!']),
+      S('obj.greet();', 'Same for a static method: really <code>NullStaticTrap.greet()</code>.', ['p', 'Method called on null reference!']),
+      S('// System.out.println(obj.name);', '<code>name</code> is an <b>instance</b> field, so it must be read from the object obj points to. There is none: this line would throw NullPointerException.')
+    ]
+  });
+
+  T('co-st-order', {
+    code: code`
+public class StaticOrder {
+    static int a = 10;
+
+    static {
+        a = a * 2;
+        b = 50;          // legal: WRITING a static declared below
+        // a = b;        // illegal forward reference: READING it is not allowed
+    }
+
+    static int b = 20;   // runs after the block: overwrites 50 with 20
+
+    public static void main(String[] args) {
+        System.out.println("a = " + a + ", b = " + b);
+    }
+}`,
+    expect: 'a = 20, b = 20',
+    steps: [
+      S('public class StaticOrder {', 'Class loading: every static variable gets its default value first (a = 0, b = 0)…', ['s', 'StaticOrder', 'a', '0'], ['s', 'StaticOrder', 'b', '0']),
+      S('static int a = 10;', '…then static initializers and static blocks run <b>once, top to bottom</b>.', ['s', 'StaticOrder', 'a', '10']),
+      S('a = a * 2;', '', ['s', 'StaticOrder', 'a', '20']),
+      S('b = 50;', 'b is declared further down, but it already exists (with 0), so assigning it is allowed.', ['s', 'StaticOrder', 'b', '50']),
+      S('static int b = 20;', 'The initializer comes later in the file, so it runs later and <b>overwrites</b> 50.', ['s', 'StaticOrder', 'b', '20']),
+      S('public static void main', 'Only now does main start.', ['call', 'main()']),
+      S('System.out.println("a = "', '', ['p', 'a = 20, b = 20'])
+    ]
+  });
+
   T('co-static', {
     code: code`
 class Asset {
@@ -1004,18 +1158,42 @@ public void calculateInterest(double balance) {
       },
       {
         id: 'static', title: '<code>static</code> vs instance', qlinks: 'static',
-        html: `<div class="table-wrap"><table><tr><th></th><th>instance (no static)</th><th>static</th></tr>
-<tr><td>Belongs to</td><td>each object</td><td>the class</td></tr>
-<tr><td>Copies</td><td>one per object</td><td><b>exactly one</b>, shared</td></tr>
-<tr><td>Access</td><td><code>obj.x</code></td><td><code>ClassName.x</code> (also <code>obj.x</code>, same variable!)</td></tr>
-<tr><td>Created</td><td>at <code>new</code></td><td>when the class loads</td></tr>
-<tr><td>Can use <code>this</code>?</td><td>yes</td><td><b>no</b></td></tr></table></div>
-<ul><li>A <b>static method</b> can use only static fields/methods directly. To use instance members it needs an object: <code>obj.name</code>.</li>
-<li>An <b>instance method</b> can use both.</li>
-<li><code>t2.count += 10</code> where count is static changes it for <b>everyone</b>.</li>
-<li>Counting objects / auto IDs: <code>static int next = 1001;</code> and in the constructor <code>id = next++;</code></li></ul>
-<p>Watch where the static variables live: in their own box, not inside any object.</p>
+        html: `<p><code>static</code> means a member belongs to the <b>class itself</b>, not to any one object. Every <code>new</code> creates fresh copies of the <b>instance</b> variables for that object, but a <b>static</b> variable exists exactly <b>once</b>, shared by every object, and you can use static variables and methods even when <b>zero</b> objects exist.</p>
+<h3>Static variables (class variables)</h3><ul>
+<li><b>Memory:</b> created once, when the class is first loaded (in the JVM’s method area), before any <code>new</code>. If the class holds <code>main</code>, that is before main runs.</li>
+<li><b>Shared state:</b> all objects read and write the same variable. If one object changes it, every other object sees the new value immediately.</li>
+<li><b>Uses:</b> shared counters and auto-incrementing IDs, constants (<code>public static final double PI = 3.14159;</code>), application-wide settings.</li></ul>
+<div data-trace="co-st-emp"></div>
+<p>A second example: an auto-ID with <code>id = nextId++;</code>, and <code>this.count += 10</code> on a static field. Watch where the static variables live: in their own box, not inside any object.</p>
 <div data-trace="co-static"></div>
+<h3>Static methods (class methods)</h3>
+<p>Called through the class name, with no object needed: <code>ClassName.method()</code>. Uses: utility functions (<code>Math.sqrt(16)</code>, <code>Integer.parseInt("42")</code>), factory methods, and <code>main</code>, which must be static so the JVM can start your program before any object exists.</p>
+<div class="callout tip"><b class="t">The golden rule of static methods (the biggest exam topic)</b>A static method runs without an object, so it has <b>no <code>this</code></b>. Therefore:<ul>
+<li>A static method <b>can</b> use static variables and call static methods directly.</li>
+<li>A static method <b>cannot</b> directly use instance variables or call instance methods. It must first create or receive an object, then write <code>obj.field</code> / <code>obj.method()</code>.</li>
+<li>A static method <b>cannot</b> use <code>this</code> or <code>super</code>.</li>
+<li>An <b>instance</b> method has no restrictions: it can use instance and static members freely.</li></ul></div>
+<div data-trace="co-st-calc"></div>
+<h3>Static vs instance variables</h3>
+<div class="table-wrap"><table><tr><th>Feature</th><th>Static variable (<code>static int x</code>)</th><th>Instance variable (<code>int x</code>)</th></tr>
+<tr><td>Belongs to</td><td>the class</td><td>each individual object</td></tr>
+<tr><td>Copies</td><td><b>exactly one</b>, shared</td><td>one per object</td></tr>
+<tr><td>Memory created</td><td>once, when the class loads</td><td>every time <code>new</code> runs</td></tr>
+<tr><td>Memory destroyed</td><td>when the class unloads / program ends</td><td>when the object is garbage-collected</td></tr>
+<tr><td>Default values</td><td>0, 0.0, false, null</td><td>0, 0.0, false, null</td></tr>
+<tr><td>Preferred access</td><td><code>ClassName.x</code> (<code>obj.x</code> also works: same variable!)</td><td><code>objectRef.x</code></td></tr>
+<tr><td>Usable in a static method?</td><td>yes, directly</td><td>only through an object reference</td></tr>
+<tr><td>Through <code>this</code>?</td><td>yes in instance code (<code>this.count</code> is still the shared one)</td><td>yes</td></tr></table></div>
+<h3>Classic “find the output / error” traps</h3>
+<p><b>Trap 1: a static member through a <code>null</code> reference does not throw NullPointerException.</b> The compiler replaces <code>ref.staticMember</code> with <code>ClassName.staticMember</code>, using only the declared type, so the object (or its absence) never matters.</p>
+<div data-trace="co-st-null"></div>
+<p><b>Trap 2: static methods are hidden, not overridden.</b> A child’s static method with the same signature <b>hides</b> the parent’s, and the <b>declared type</b> of the reference picks which one runs. That is an inheritance topic: see <a href="#/learn/oop/super">Inheritance &amp; Polymorphism → Fields are hidden; methods are overridden</a>.</p>
+<p><b>Trap 3: no static local variables.</b> <code>static</code> is only allowed at class level, never inside a method or constructor.</p>
+${c(`void test() {
+    static int x = 5;   // ❌ COMPILE ERROR: illegal start of expression
+}`)}
+<p><b>Trap 4: static initializers and static blocks run once, top to bottom, when the class loads</b>, exactly like instance initializers and blocks do for each object.</p>
+<div data-trace="co-st-order"></div>
 <div data-widget="quiz" data-id="c4"></div>
 <div data-widget="quiz" data-id="q4"></div>
 <div class="callout trap"><b class="t">Traps seen in the papers</b><ul>
@@ -1024,7 +1202,7 @@ public void calculateInterest(double balance) {
 <li>${PP('Spring 2026 Q1')} Auto-ID: if <code>nextId</code> is <b>not</b> static, every object starts its own counter and every id is 1001.</li>
 <li>${PP('Summer 2025 Q2')} Calling a static method through a reference (<code>s.display()</code>) is legal. It runs the class’s method.</li>
 <li>${PP('Fall 2018 Q2(a)')} <code>ClassName.method()</code> in main ⇒ that method must be <code>static</code>.</li>
-<li>${PP('Spring 2023 Q4')} Static methods are <b>hidden</b>, not overridden. The version that runs depends on the declared type of the reference.</li></ul></div>
+<li>${PP('Spring 2023 Q4')} Static methods are <b>hidden</b>, not overridden. The version that runs depends on the declared type of the reference (Trap 2 above).</li></ul></div>
 <div class="callout trap"><b class="t">“Find the error” traps with static ${PP('Spring 2018 Q5(b), Summer 2023 Q4, Fall 2018 Q2(b)')}</b><ul>
 <li><code>par = 5;</code> inside a <code>static { }</code> block, where par is an instance field → error (no object). Fix: make par static or move the line to an instance block.</li>
 <li><code>count++</code> or <code>getCount()</code> directly in static <code>main</code> when they are instance members → error. Fix: make them static, or use an object.</li>

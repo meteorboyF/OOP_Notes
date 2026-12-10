@@ -198,6 +198,40 @@ public class Main {
     ]
   });
 
+  T('op-static-hide', {
+    code: code`
+class Parent {
+    static void show() { System.out.println("Parent static"); }
+    void instanceShow() { System.out.println("Parent instance"); }
+}
+class Child extends Parent {
+    static void show() { System.out.println("Child static"); }
+    @Override
+    void instanceShow() { System.out.println("Child instance"); }
+}
+public class OverrideTrap {
+    public static void main(String[] args) {
+        Parent p = new Child();
+        Child c = new Child();
+
+        p.show();          // static: looks at the reference type, Parent
+        p.instanceShow();  // instance: looks at the object, a Child
+        c.show();          // reference type Child
+        Parent.show();     // the honest way to write a static call
+    }
+}`,
+    expect: 'Parent static\nChild instance\nChild static\nParent static',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Parent p = new Child();', 'The variable is a Parent, the object is a Child.', ['new', 'o', 'Child', {}], ['v', 'p', '@o']),
+      S('Child c = new Child();', '', ['new', 'o2', 'Child', {}], ['v', 'c', '@o2']),
+      S('p.show();', '<b>Static</b> method: the compiler turns <code>p.show()</code> into <code>Parent.show()</code> using p’s <b>declared type</b>. The object is never looked at. This is <b>method hiding</b>, decided at compile time.', ['p', 'Parent static']),
+      S('p.instanceShow();', '<b>Instance</b> method, overridden: chosen at run time by the <b>object</b>, a Child. This is real polymorphism.', ['p', 'Child instance']),
+      S('c.show();', 'Declared type Child → <code>Child.show()</code>.', ['p', 'Child static']),
+      S('Parent.show();', 'Writing static calls with the class name makes it obvious which one runs.', ['p', 'Parent static'])
+    ]
+  });
+
   T('op-overload', {
     code: code`
 class P {
@@ -429,6 +463,13 @@ class Child extends Parent {              // Child IS-A Parent
 <p>If the child <b>re-declares</b> a field, the object holds two fields with that name. Which one you get depends on the <b>declared type</b> (or the class the code is written in), never on the object. Static methods behave the same way. Only instance methods are chosen by the object.</p>
 <div data-trace="op-hide"></div>
 <div data-widget="quiz" data-id="p3"></div>
+<h3>Static methods are hidden, not overridden</h3>
+<p>If a child declares a <b>static</b> method with exactly the same signature as a static method in its parent, that is <b>method hiding</b>, not overriding. The call is fixed at compile time from the <b>reference type</b>, so there is no runtime polymorphism. Compare it with an overridden instance method on the same object:</p>
+<div data-trace="op-static-hide"></div>
+<div class="callout trap"><b class="t">Rules to remember</b><ul>
+<li><code>@Override</code> on a static method is a compile error: there is nothing to override.</li>
+<li>A static method can’t hide an instance method, and an instance method can’t override a static one (both are compile errors).</li>
+<li>Seen in ${PP('Spring 2023 Q4')}: <code>Parent x = new Child(); x.printDetails();</code> with static printDetails() runs <b>Parent’s</b> version.</li></ul></div>
 <div class="callout trap"><b class="t">Traps seen in the papers</b><ul>
 <li>${PP('Fall 2023 Q1(b)')} Pokemon re-declares <code>name</code> and <code>color</code>, but <code>showNameColor()</code> is written in Animal, so it prints Animal’s fields: <code>Unknown</code> and <code>null</code>.</li>
 <li>${PP('Summer 2025 Q5')} Rectangle’s constructor does <code>this.className = "Rectangle"</code> without re-declaring the field, so it <b>overwrites</b> the inherited one, and even a Shape reference reads "Rectangle".</li>

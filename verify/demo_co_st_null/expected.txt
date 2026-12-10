@@ -1,0 +1,2 @@
+Hello Static!
+Method called on null reference!
