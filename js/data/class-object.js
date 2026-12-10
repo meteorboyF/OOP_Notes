@@ -215,6 +215,120 @@ public class Main {
     ]
   });
 
+  T('co-copy', {
+    code: code`
+public class Point {
+    int x, y;
+
+    public Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public Point(Point other) {     // copy constructor
+        this.x = other.x;           // copy other's x into the NEW object
+        this.y = other.y;
+    }
+
+    public static void main(String[] args) {
+        Point p1 = new Point(10, 20);
+        Point p2 = new Point(p1);   // a real copy: a second object
+        Point p3 = p1;              // NOT a copy: the same object
+        p2.x = 99;
+        p3.y = 55;
+        System.out.println("p1: (" + p1.x + ", " + p1.y + ")");
+        System.out.println("p2: (" + p2.x + ", " + p2.y + ")");
+        System.out.println(p1 == p2);
+        System.out.println(p1 == p3);
+    }
+}`,
+    expect: 'p1: (10, 55)\np2: (99, 20)\nfalse\ntrue',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Point p1 = new Point(10, 20);', 'The original object, #1.', ['new', 'a', 'Point', { x: '0', y: '0' }], ['call', 'Point(int x, int y)', { this: '@a', x: '10', y: '20' }]),
+      S('this.x = x;', '', ['f', 'a', 'x', '10']),
+      S('this.y = y;', '', ['f', 'a', 'y', '20']),
+      S('Point p2 = new Point(p1);', '<code>new</code> makes a <b>brand-new</b> object #2. The argument is a Point, so the copy constructor runs: <code>this</code> = the new object, <code>other</code> = p1’s object.', ['ret'], ['v', 'p1', '@a'], ['new', 'b', 'Point', { x: '0', y: '0' }], ['call', 'Point(Point other)', { this: '@b', other: '@a' }]),
+      S('this.x = other.x;', 'Read from #1, write into #2.', ['f', 'b', 'x', '10']),
+      S('this.y = other.y;', 'Two objects with equal values, but separate.', ['f', 'b', 'y', '20']),
+      S('Point p3 = p1;', 'No <code>new</code>, so no object. Only the <b>arrow</b> is copied: p3 and p1 now point to the same object #1.', ['ret'], ['v', 'p2', '@b'], ['v', 'p3', '@a']),
+      S('p2.x = 99;', 'Changes only #2. p1 is not affected.', ['f', 'b', 'x', '99']),
+      S('p3.y = 55;', 'p3 <b>is</b> p1’s object, so this changes p1!', ['f', 'a', 'y', '55']),
+      S('System.out.println("p1:', 'x kept its 10 (the copy didn’t touch it), but y became 55 through the alias p3.', ['p', 'p1: (10, 55)']),
+      S('System.out.println("p2:', '', ['p', 'p2: (99, 20)']),
+      S('System.out.println(p1 == p2);', '<code>==</code> on references asks “same object?”. Equal values, different objects → false.', ['p', 'false']),
+      S('System.out.println(p1 == p3);', '', ['p', 'true'])
+    ]
+  });
+
+  T('co-deep', {
+    code: code`
+class ShallowStudent {
+    String name;
+    int[] marks;
+    ShallowStudent(String name, int[] marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+    ShallowStudent(ShallowStudent other) {      // SHALLOW copy
+        this.name = other.name;
+        this.marks = other.marks;               // copies the arrow, not the array
+    }
+}
+class DeepStudent {
+    String name;
+    int[] marks;
+    DeepStudent(String name, int[] marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+    DeepStudent(DeepStudent other) {            // DEEP copy
+        this.name = other.name;
+        this.marks = other.marks.clone();       // a new array with the same values
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        ShallowStudent s1 = new ShallowStudent("Ana", new int[]{80, 90});
+        ShallowStudent s2 = new ShallowStudent(s1);
+        s2.name = "Ben";
+        s2.marks[0] = 0;
+        System.out.println(s1.name + " " + s1.marks[0]);
+
+        DeepStudent d1 = new DeepStudent("Cal", new int[]{70, 60});
+        DeepStudent d2 = new DeepStudent(d1);
+        d2.marks[0] = 0;
+        System.out.println(d1.name + " " + d1.marks[0]);
+
+        System.out.println(s1.marks == s2.marks);
+        System.out.println(d1.marks == d2.marks);
+    }
+}`,
+    expect: 'Ana 0\nCal 70\ntrue\nfalse',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('ShallowStudent s1 = new ShallowStudent("Ana"', 'The array is created first (it is an argument), then the object.', ['arr', 'A', 'int', ['80', '90']], ['new', 's1o', 'ShallowStudent', { name: 'null', marks: 'null' }], ['call', 'ShallowStudent(String name, int[] marks)', { this: '@s1o', name: '"Ana"', marks: '@A' }]),
+      S('this.name = name;@1', '', ['f', 's1o', 'name', '"Ana"']),
+      S('this.marks = marks;@1', '', ['f', 's1o', 'marks', '@A']),
+      S('ShallowStudent s2 = new ShallowStudent(s1);', 'A new Student object #2, through the copy constructor.', ['ret'], ['v', 's1', '@s1o'], ['new', 's2o', 'ShallowStudent', { name: 'null', marks: 'null' }], ['call', 'ShallowStudent(ShallowStudent other)', { this: '@s2o', other: '@s1o' }]),
+      S('this.name = other.name;@1', '', ['f', 's2o', 'name', '"Ana"']),
+      S('this.marks = other.marks;', '<b>Shallow copy</b>: this copies the <b>arrow</b>. Look at the heap: two Student objects, but only <b>one</b> marks array, and both point to it.', ['f', 's2o', 'marks', '@A']),
+      S('s2.name = "Ben";', 'Re-points s2’s name only. Strings can’t be changed, so sharing a String is harmless.', ['ret'], ['v', 's2', '@s2o'], ['f', 's2o', 'name', '"Ben"']),
+      S('s2.marks[0] = 0;', 'This changes the <b>shared</b> array, so s1 sees it too.', ['f', 'A', 0, '0']),
+      S('System.out.println(s1.name', 'name is still Ana, but s1’s mark changed: the classic shallow-copy bug.', ['p', 'Ana 0']),
+      S('DeepStudent d1 = new DeepStudent("Cal"', '', ['arr', 'B', 'int', ['70', '60']], ['new', 'd1o', 'DeepStudent', { name: 'null', marks: 'null' }], ['call', 'DeepStudent(String name, int[] marks)', { this: '@d1o', name: '"Cal"', marks: '@B' }]),
+      S('this.name = name;@2', '', ['f', 'd1o', 'name', '"Cal"']),
+      S('this.marks = marks;@2', '', ['f', 'd1o', 'marks', '@B']),
+      S('DeepStudent d2 = new DeepStudent(d1);', '', ['ret'], ['v', 'd1', '@d1o'], ['new', 'd2o', 'DeepStudent', { name: 'null', marks: 'null' }], ['call', 'DeepStudent(DeepStudent other)', { this: '@d2o', other: '@d1o' }]),
+      S('this.name = other.name;@2', '', ['f', 'd2o', 'name', '"Cal"']),
+      S('this.marks = other.marks.clone();', '<b>Deep copy</b>: <code>clone()</code> makes a <b>new array</b> with the same values. Now each Student has its own marks.', ['arr', 'C', 'int', ['70', '60']], ['f', 'd2o', 'marks', '@C']),
+      S('d2.marks[0] = 0;', 'Changes only d2’s own array.', ['ret'], ['v', 'd2', '@d2o'], ['f', 'C', 0, '0']),
+      S('System.out.println(d1.name', 'd1 is untouched.', ['p', 'Cal 70']),
+      S('System.out.println(s1.marks == s2.marks);', 'Same array object → true.', ['p', 'true']),
+      S('System.out.println(d1.marks == d2.marks);', 'Two array objects → false.', ['p', 'false'])
+    ]
+  });
+
   T('co-this-shadow', {
     code: code`
 public class Box {
@@ -550,6 +664,7 @@ public class Main {
   Qz.c5 = { q: '<p>When does the <code>static { }</code> block of a class that does <b>not</b> contain main run?</p>', opts: ['When the program starts', 'The first time the class is used', 'Every time new is called', 'Right after main ends'], ans: 1, why: '<p>A class is loaded on its first use (new, a static field, or a static method). The class containing main is the exception: it is loaded before main runs (Summer 2025 Q2).</p>' };
   Qz.c6 = { q: '<p><code>int c = 5;</code> then <code>int a = c++;</code>. Values afterwards?</p>', opts: ['a = 5, c = 6', 'a = 6, c = 6', 'a = 6, c = 5', 'a = 5, c = 5'], ans: 0, why: '<p>Post-increment hands out the <b>old</b> value, then adds 1. <code>++c</code> would add first (a = 6). Seen in Spring 2025 Q1(a) and every auto-ID question.</p>' };
   Qz.c7 = { q: '<p>Which class compiles?</p>', opts: ['<code>class A { { a = 5; } int a; }</code>', '<code>class B { { System.out.println(b); } int b; }</code>', 'Both', 'Neither'], ans: 0, why: '<p>An instance block may <b>write</b> a field declared lower down, but may not <b>read</b> it by its bare name (“illegal forward reference”). <code>this.b</code> would be allowed and would read the default 0.</p>' };
+  Qz.c10 = { q: '<p><code>Student</code> has fields <code>String name</code> and <code>int[] marks</code>, and this copy constructor:</p>' + c('Student(Student other) {\n    this.name = other.name;\n    this.marks = other.marks;\n}') + '<p>After <code>Student b = new Student(a); b.marks[0] = 0;</code>, what is <code>a.marks[0]</code>?</p>', opts: ['Unchanged', '0', 'Compile error', 'NullPointerException'], ans: 1, why: '<p>A <b>shallow</b> copy: two Student objects, but both <code>marks</code> fields point to the same array. Write <code>this.marks = other.marks.clone();</code> for a deep copy.</p>' };
   Qz.c9 = { q: '<p>The class <code>Point</code> has only <code>public void Point(int x, int y) { … }</code>. What happens?</p>' + c('Point a = new Point();\nPoint b = new Point(5, 10);'), opts: ['Both lines compile', 'Only <code>new Point()</code> compiles', 'Only <code>new Point(5, 10)</code> compiles', 'Neither compiles'], ans: 1, why: '<p>Because of <code>void</code>, that is a <b>method</b>, not a constructor. The class therefore has no constructors, so Java supplies the default <code>Point()</code>. There is no constructor taking (int, int).</p>' };
   Qz.c8 = { q: '<p>The parameter is named <code>c1</code>; main calls <code>update(c2)</code>. Inside update, <code>c1.name = "X"</code>. Whose name changes?</p>', opts: ['main’s c1', 'main’s c2', 'Nobody’s', 'Compile error: names must match'], ans: 1, why: '<p>Parameter names don’t matter, only which <b>object</b> the arrow points to. The parameter got a copy of c2’s arrow (Spring 2019 Q4(a)). Track objects, not names.</p>' };
 
@@ -666,6 +781,34 @@ ${c(`class Point {
 <h3>${LEC} The default constructor</h3>
 <p>If a class has no constructor, Java creates a default one. It sets every field to its default value: <code>boolean → false</code>, every other primitive → <code>0</code>, references → <code>null</code>. Once you write your own constructor, the default one is <b>no longer used</b>.</p>
 <div data-widget="quiz" data-id="q2"></div>
+<h3>The copy constructor</h3>
+<p>A <b>copy constructor</b> creates a new, independent object by copying the field values of an existing object of the same class. Its parameter is an object of its own class: <code>ClassName(ClassName other)</code>. Unlike C++, Java <b>never</b> creates one for you; you write it yourself.</p>
+${c(`public Point(Point other) {
+    this.x = other.x;     // 'this' = the NEW object, 'other' = the one being copied
+    this.y = other.y;
+}
+// or, chaining to the 2-arg constructor:
+public Point(Point other) { this(other.x, other.y); }
+
+Point p2 = new Point(p1);  // call it with new, passing the object to copy`)}
+<p><b>Why not just write <code>Point p2 = p1;</code>?</b> Because that copies only the <b>reference</b> (the arrow). No new object is made, so both variables point to the same object, and changing one “changes” the other.</p>
+<div class="table-wrap"><table><tr><th>Code</th><th>Objects in memory</th><th>Does changing p2.x change p1.x?</th></tr>
+<tr><td><code>Point p2 = p1;</code></td><td>1, shared</td><td><b>Yes</b>: same object</td></tr>
+<tr><td><code>Point p2 = new Point(p1);</code></td><td>2, separate</td><td><b>No</b>: independent copies</td></tr></table></div>
+<p>Both in one program. Watch the heap: the copy constructor makes object #2, and <code>p3 = p1</code> makes nothing.</p>
+<div data-trace="co-copy"></div>
+<h3>Shallow copy vs deep copy</h3>
+<p>Copying a field with <code>=</code> copies its value. For a primitive (<code>int</code>, <code>double</code>) that is the number itself, so the copy is independent. For an <b>array or object</b> field the value is an <b>arrow</b>, so <code>this.marks = other.marks;</code> leaves both objects pointing at the <b>same</b> array.</p>
+<ul><li><b>Shallow copy</b>: primitive fields are independent, but array/object fields are still <b>shared</b>. Changing <code>s2.marks[0]</code> also changes <code>s1.marks[0]</code>.</li>
+<li><b>Deep copy</b>: array/object fields are duplicated too, e.g. <code>this.marks = other.marks.clone();</code> (or a loop into <code>new int[other.marks.length]</code>; for an object field, <code>new Address(other.address)</code>). Now the two objects share nothing that can change.</li>
+<li>String fields can stay shared: Strings are immutable, so nobody can change the shared String. Assigning a new one just re-points that object’s own arrow.</li></ul>
+<div data-trace="co-deep"></div>
+<div class="callout tip"><b class="t">Copy constructor checklist</b><ul>
+<li><b>Does Java give a default copy constructor?</b> No. Only the no-arg default constructor is free, and only when you write no constructor at all.</li>
+<li><b>Does writing a copy constructor remove the free <code>Point()</code>?</b> Yes. It is still a constructor, so <code>new Point()</code> stops compiling unless you write <code>Point()</code> yourself.</li>
+<li><b>Can it read <code>other</code>’s private fields?</b> Yes. <code>private</code> means “only code inside this class”, not “only this object”, so <code>this.secret = other.secret;</code> compiles.</li>
+<li><b>Does it run instance blocks and field initializers?</b> Yes, like every constructor. (Only <code>clone()</code> skips constructors.)</li></ul></div>
+<div data-widget="quiz" data-id="c10"></div>
 <h3>Constructor patterns the “write code” questions ask for</h3><ul>
 <li><b>Default + parameterized + copy constructor</b> ${PP('Summer 2019 Complex, Fall 2023 Logarithm, Spring 2025 Shape')}. A copy constructor takes an object of the same class and copies its fields: <code>Point(Point other) { this(other.x, other.y); }</code>.</li>
 <li><b>Default values from the question</b> ${PP('Fall 2019 Fraction')}: “a default fraction is 1/2” means <code>Fraction() { this(1, 2); }</code>.</li>
