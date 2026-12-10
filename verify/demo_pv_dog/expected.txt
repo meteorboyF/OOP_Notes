@@ -1,0 +1,2 @@
+After mutate:   Max
+After reassign: Max

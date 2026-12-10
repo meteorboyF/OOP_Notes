@@ -532,6 +532,139 @@ public class Account {
     ]
   });
 
+  T('pv-prim', {
+    code: code`
+public class PrimitivePass {
+    static void tryToChange(int num) {
+        num = 99;   // modifies ONLY the local copy 'num'
+    }
+
+    public static void main(String[] args) {
+        int x = 10;
+        tryToChange(x);
+        System.out.println("x = " + x);
+    }
+}`,
+    expect: 'x = 10',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('int x = 10;', 'A primitive variable’s box holds the <b>value itself</b>.', ['v', 'x', '10']),
+      S('tryToChange(x);', 'A new frame with its own box <code>num</code>. Java copies what is inside x, the number 10, into it.', ['call', 'tryToChange(int num)', { num: '10' }]),
+      S('num = 99;', 'Changes the copy. Look at main’s frame: x is still 10.', ['v', 'num', '99']),
+      S('System.out.println("x = "', 'The method’s frame (and num) is gone. x was never touched.', ['ret'], ['p', 'x = 10'])
+    ]
+  });
+
+  T('pv-dog', {
+    code: code`
+class Dog {
+    String name;
+    Dog(String name) { this.name = name; }
+}
+
+public class ReferencePass {
+    static void mutate(Dog d) {
+        d.name = "Max";             // follows the copied address -> changes the shared Dog
+    }
+
+    static void reassign(Dog d) {
+        d = new Dog("Rocky");       // points the LOCAL d at a new Dog -> original unaffected
+    }
+
+    public static void main(String[] args) {
+        Dog myDog = new Dog("Buddy");
+
+        mutate(myDog);
+        System.out.println("After mutate:   " + myDog.name);
+
+        reassign(myDog);
+        System.out.println("After reassign: " + myDog.name);
+    }
+}`,
+    expect: 'After mutate:   Max\nAfter reassign: Max',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Dog myDog = new Dog("Buddy");', 'The Dog lives on the heap (#1). myDog holds only its <b>address</b>: the arrow.', ['new', 'd1', 'Dog', { name: '"Buddy"' }], ['v', 'myDog', '@d1']),
+      S('mutate(myDog);', 'Java copies what is in myDog, the <b>address</b> of #1, into the parameter d. Two arrows, <b>one</b> Dog.', ['call', 'mutate(Dog d)', { d: '@d1' }]),
+      S('d.name = "Max";', '<b>Action A, mutating</b>: follow d’s arrow and change the object. It is the same object myDog points to.', ['f', 'd1', 'name', '"Max"']),
+      S('System.out.println("After mutate:', 'main sees the change.', ['ret'], ['p', 'After mutate:   Max']),
+      S('reassign(myDog);', 'Again a copy of the address of #1.', ['call', 'reassign(Dog d)', { d: '@d1' }]),
+      S('d = new Dog("Rocky");', '<b>Action B, reassigning</b>: a new Dog #2, and only the <b>local</b> d now points to it. main’s myDog still holds the address of #1.', ['new', 'd2', 'Dog', { name: '"Rocky"' }], ['v', 'd', '@d2']),
+      S('System.out.println("After reassign:', 'reassign() returned and its d disappeared, so Rocky is now unreachable (garbage). myDog.name is still Max.', ['ret'], ['p', 'After reassign: Max'])
+    ]
+  });
+
+  T('pv-swap', {
+    code: code`
+class Dog {
+    String name;
+    Dog(String name) { this.name = name; }
+}
+
+public class SwapTrap {
+    static void swap(Dog a, Dog b) {
+        Dog temp = a;
+        a = b;
+        b = temp;
+    }
+
+    public static void main(String[] args) {
+        Dog d1 = new Dog("Rex");
+        Dog d2 = new Dog("Spot");
+
+        swap(d1, d2);
+
+        System.out.println("d1 = " + d1.name + ", d2 = " + d2.name);
+    }
+}`,
+    expect: 'd1 = Rex, d2 = Spot',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Dog d1 = new Dog("Rex");', '', ['new', 'r', 'Dog', { name: '"Rex"' }], ['v', 'd1', '@r']),
+      S('Dog d2 = new Dog("Spot");', '', ['new', 's', 'Dog', { name: '"Spot"' }], ['v', 'd2', '@s']),
+      S('swap(d1, d2);', 'a and b are <b>copies</b> of d1’s and d2’s arrows.', ['call', 'swap(Dog a, Dog b)', { a: '@r', b: '@s' }]),
+      S('Dog temp = a;', '', ['v', 'temp', '@r']),
+      S('a = b;', 'Only the local a moves. main’s d1 still points to Rex.', ['v', 'a', '@s']),
+      S('b = temp;', 'a and b are swapped… but they are about to disappear. d1 and d2 never moved.', ['v', 'b', '@r']),
+      S('System.out.println("d1 = "', 'If Java were pass-by-reference this would print Spot, Rex. It doesn’t: the swap only swapped the local copies.', ['ret'], ['p', 'd1 = Rex, d2 = Spot'])
+    ]
+  });
+
+  T('pv-immutable', {
+    code: code`
+public class Immutable {
+    static void changeText(String s) {
+        s = s + " World";   // builds a NEW String and re-points only the local s
+    }
+
+    static void addOne(Integer n) {
+        n = n + 1;          // a NEW Integer, again only in the local n
+    }
+
+    public static void main(String[] args) {
+        String text = "Hello";
+        changeText(text);
+        System.out.println(text);
+
+        Integer count = 5;
+        addOne(count);
+        System.out.println(count);
+    }
+}`,
+    expect: 'Hello\n5',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('String text = "Hello";', '', ['v', 'text', '"Hello"']),
+      S('changeText(text);', 's gets a copy of text’s reference to "Hello".', ['call', 'changeText(String s)', { s: '"Hello"' }]),
+      S('s = s + " World";', 'A String can’t be changed, so <code>+</code> builds a <b>new</b> String, and <code>s = …</code> is a reassignment: only the local s points to it.', ['v', 's', '"Hello World"']),
+      S('System.out.println(text);', '', ['ret'], ['p', 'Hello']),
+      S('Integer count = 5;', 'Wrapper objects (Integer, Double…) are immutable too.', ['v', 'count', '5']),
+      S('addOne(count);', '', ['call', 'addOne(Integer n)', { n: '5' }]),
+      S('n = n + 1;', '<code>n + 1</code> unboxes, adds, and boxes a <b>new</b> Integer 6 into the local n.', ['v', 'n', '6']),
+      S('System.out.println(count);', 'There is no method that changes a String or Integer in place, so passing one can never change the caller’s value.', ['ret'], ['p', '5'])
+    ]
+  });
+
   T('co-st-emp', {
     code: code`
 public class Employee {
@@ -1211,14 +1344,36 @@ ${c(`void test() {
       },
       {
         id: 'references', title: 'References &amp; pass-by-value', qlinks: 'references',
-        html: `<p>Java is <b>always pass-by-value</b>. For objects, the value that gets copied is the <b>reference</b>. So a method can:</p>
-<ul><li>✅ change the object’s fields through the copy: <code>b.v = 99</code> (the caller sees it)</li>
-<li>❌ not make the caller’s variable point somewhere else: <code>b = new Box()</code> (the caller doesn’t see it)</li></ul>
+        html: `<p>In Java, everything is <b>strictly pass-by-value, no exceptions</b>. It trips almost everyone up at first because primitives and objects seem to behave differently. The secret is knowing what is actually <b>inside</b> a variable’s box:</p>
+<ul><li>A <b>primitive</b> variable holds the actual value (e.g. <code>5</code>).</li>
+<li>A <b>reference</b> variable holds the <b>address</b> of an object on the heap (the arrow in the visualisers), not the object itself.</li></ul>
+<p>When you pass any variable to a method, Java <b>copies whatever is inside that box</b> into the parameter.</p>
+<h3>1. Passing a primitive: a copy of the value</h3>
+<p>The method receives a copy of the number. Changing the parameter has <b>zero</b> effect on the original variable.</p>
+<div data-trace="pv-prim"></div>
+<h3>2. Passing a reference: a copy of the address</h3>
+<p>Java copies the <b>address</b> into the parameter, so the caller’s variable and the parameter point to the <b>same</b> object. What happens next depends on what the method does:</p>
+<ul><li><b>A. Mutating the object</b> (<code>d.name = "Max"</code>) follows the copied address to the shared object and changes it. ✅ The caller sees the change.</li>
+<li><b>B. Reassigning the parameter</b> (<code>d = new Dog("Rocky")</code>) overwrites only the local copy of the address. ❌ The caller’s variable still points to the original object.</li></ul>
+<div data-trace="pv-dog"></div>
+<p>Both actions, plus a primitive, in one short method:</p>
 <div data-trace="demo-pass"></div>
-<div class="callout tip"><b class="t">One-line test</b>Look at each line inside the method. <code>param = …</code> → no effect outside. <code>param.field = …</code> → visible outside.</div>
-<h3>Swapping: why one version works and the other doesn’t</h3>
-<p>A swap method that swaps two <b>parameters</b> never works ${PP('Spring 2019 Q6, Spring 2022 Q5, Fall 2017 Q2')}. To swap two objects inside a method you must swap their <b>fields</b> ${PP('Spring 2018 Q1, Fall 2021 Q3')}.</p>
+<div class="callout tip"><b class="t">One-line test</b>Look at each line inside the method. <code>param = …</code> → no effect outside. <code>param.field = …</code> or <code>param[i] = …</code> → visible outside.</div>
+<h3>3. The classic proof: why <code>swap()</code> fails</h3>
+<p>If Java were pass-by-reference, a <code>swap(a, b)</code> method could swap two of main’s variables. In Java it never can, neither for primitives nor for references: it only swaps the <b>local copies</b> ${PP('Spring 2019 Q6, Spring 2022 Q5, Fall 2017 Q2')}.</p>
+<div data-trace="pv-swap"></div>
+<p>To swap two objects inside a method you must swap their <b>fields</b> (mutation, Action A) ${PP('Spring 2018 Q1, Fall 2021 Q3')}. Both versions side by side:</p>
 <div data-trace="co-swap"></div>
+<h3>4. Bonus trap: immutable objects (String, Integer, Double…)</h3>
+<p>String and the wrapper classes are <b>immutable</b>: they have no method or field that changes them in place. Anything that looks like a change (<code>s + " World"</code>, <code>n + 1</code>) builds a <b>new</b> object and reassigns the local parameter, which is Action B. So passing them can never change the caller’s value.</p>
+<div data-trace="pv-immutable"></div>
+<h3>Quick exam cheat sheet</h3>
+<div class="table-wrap"><table><tr><th>Inside the method</th><th>Caller’s variable affected?</th><th>Why</th></tr>
+<tr><td><code>x = 50;</code> (primitive reassignment)</td><td>❌ No</td><td>x is a copy of the primitive value.</td></tr>
+<tr><td><code>obj = new Thing();</code> (reference reassignment)</td><td>❌ No</td><td>obj is a copy of the address; pointing it elsewhere doesn’t move the caller’s arrow.</td></tr>
+<tr><td><code>obj.field = 50;</code> or <code>arr[0] = 50;</code> (mutation)</td><td>✅ Yes</td><td>The caller’s variable and the parameter hold the same address, so they share the object/array.</td></tr>
+<tr><td><code>s = s + "!";</code> on a String / Integer</td><td>❌ No</td><td>Immutable: that creates a new object, a reassignment.</td></tr>
+<tr><td><code>swap(a, b)</code> swapping parameters</td><td>❌ No</td><td>Only the local copies are swapped.</td></tr></table></div>
 <h3>Reassignment chains: track objects, not names</h3>
 <p>Number every object as it is created and move the arrows one line at a time. Each line uses the arrows <b>as they are now</b> ${PP('Fall 2018 Q6(a)')}.</p>
 <div data-trace="co-rotate"></div>
