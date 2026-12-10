@@ -1884,6 +1884,7 @@ After add 3
 <li>The key idea: to "swap" two objects through a method you must swap their <b>fields</b>. Swapping the parameters only swaps local copies (see Spring 2019 Q6(a)).</li>
 <li>Three overloads of <code>add</code>: (Time), (int, int), (int, int, int).</li></ul>`
     },
+    trace: 'pv-time',
     traps: ['A swap method that does <code>Time tmp = a; a = b; b = tmp;</code> changes nothing in main.']
   });
 

@@ -532,6 +532,85 @@ public class Account {
     ]
   });
 
+  // Visualiser for past question Fall 2017 Q2 (Time / timeSwap), focused on the swap and toString().
+  T('pv-time', {
+    intro: 'The swap part of the question, plus toString(). The add() overloads are left out: they don’t involve references.',
+    code: code`
+class Time {
+    private int hour, minute, second;
+
+    public Time() { this(0, 0, 0); }
+    public Time(int hour, int minute) { this(hour, minute, 0); }
+    public Time(int hour, int minute, int second) {
+        this.hour = hour;
+        this.minute = minute;
+        this.second = second;
+    }
+
+    public static void wrongSwap(Time a, Time b) {
+        Time tmp = a;
+        a = b;
+        b = tmp;
+    }
+
+    public static void swap(Time a, Time b) {
+        int h = a.hour, m = a.minute, s = a.second;
+        a.hour = b.hour; a.minute = b.minute; a.second = b.second;
+        b.hour = h;      b.minute = m;        b.second = s;
+    }
+
+    @Override
+    public String toString() {
+        int h12 = hour % 12 == 0 ? 12 : hour % 12;
+        String ampm = hour < 12 ? "AM" : "PM";
+        return String.format("%02d:%02d:%02d %s", h12, minute, second, ampm);
+    }
+}
+public class TimeTest {
+    static void timeSwap(Time a, Time b) { Time.swap(a, b); }
+
+    public static void main(String[] args) {
+        Time t1 = new Time();
+        Time t3 = new Time(23, 11, 12);
+        System.out.println(t1);
+        System.out.println(t3);
+        Time.wrongSwap(t1, t3);
+        System.out.println("After wrong swap: " + t1);
+        timeSwap(t1, t3);
+        System.out.println("After swap: " + t1);
+        System.out.println("            " + t3);
+    }
+}`,
+    expect: '12:00:00 AM\n11:11:12 PM\nAfter wrong swap: 12:00:00 AM\nAfter swap: 11:11:12 PM\n            12:00:00 AM',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Time t1 = new Time();', '', ['new', 'a', 'Time', { hour: '0', minute: '0', second: '0' }], ['call', 'Time()', { this: '@a' }]),
+      S('public Time() { this(0, 0, 0); }', 'The no-arg constructor chains to the 3-arg one with zeros.', ['call', 'Time(int hour, int minute, int second)', { this: '@a', hour: '0', minute: '0', second: '0' }]),
+      S('this.second = second;', 'All three fields are set to 0 (midnight).'),
+      S('Time t3 = new Time(23, 11, 12);', '', ['ret'], ['ret'], ['v', 't1', '@a'], ['new', 'b', 'Time', { hour: '0', minute: '0', second: '0' }], ['call', 'Time(int hour, int minute, int second)', { this: '@b', hour: '23', minute: '11', second: '12' }]),
+      S('this.hour = hour;', '', ['f', 'b', 'hour', '23']),
+      S('this.minute = minute;', '', ['f', 'b', 'minute', '11']),
+      S('this.second = second;', '', ['f', 'b', 'second', '12']),
+      S('System.out.println(t1);', '<code>println(object)</code> calls the object’s <code>toString()</code> automatically.', ['ret'], ['v', 't3', '@b'], ['call', 'toString()', { this: '@a' }]),
+      S('int h12 = hour % 12 == 0 ? 12 : hour % 12;', 'hour is 0, and 0 % 12 == 0, so the 12-hour clock shows 12.', ['v', 'h12', '12']),
+      S('String ampm = hour < 12 ? "AM" : "PM";', '', ['v', 'ampm', '"AM"']),
+      S('return String.format(', '<code>%02d</code> pads to two digits: 0 → "00".', ['ret'], ['p', '12:00:00 AM']),
+      S('System.out.println(t3);', 'Same for t3: 23 % 12 = 11, and 23 ≥ 12 → PM.', ['p', '11:11:12 PM']),
+      S('Time.wrongSwap(t1, t3);', 'First the <b>wrong</b> way. a and b get copies of the two arrows.', ['call', 'wrongSwap(Time a, Time b)', { a: '@a', b: '@b' }]),
+      S('Time tmp = a;', '', ['v', 'tmp', '@a']),
+      S('a = b;', 'Only the local arrows move…', ['v', 'a', '@b']),
+      S('b = tmp;', '…and t1, t3 in main never notice.', ['v', 'b', '@a']),
+      S('System.out.println("After wrong swap', 'Nothing changed: t1 is still midnight.', ['ret'], ['p', 'After wrong swap: 12:00:00 AM']),
+      S('timeSwap(t1, t3);', 'main calls <code>timeSwap</code> with no prefix, so it must be a <b>static</b> method of TimeTest. It hands the arrows on to Time.swap.', ['call', 'timeSwap(Time a, Time b)', { a: '@a', b: '@b' }]),
+      S('Time.swap(a, b);', '', ['call', 'swap(Time a, Time b)', { a: '@a', b: '@b' }]),
+      S('int h = a.hour, m = a.minute, s = a.second;', 'The <b>right</b> way: save object #1’s field values…', ['v', 'h', '0'], ['v', 'm', '0'], ['v', 's', '0']),
+      S('a.hour = b.hour;', '…copy #2’s values into #1 (<b>mutation</b> through the arrow, so main sees it)…', ['f', 'a', 'hour', '23'], ['f', 'a', 'minute', '11'], ['f', 'a', 'second', '12']),
+      S('b.hour = h;', '…and the saved values into #2. The arrows never moved; the <b>contents</b> were swapped. Private fields are fine here because swap is inside Time.', ['f', 'b', 'hour', '0'], ['f', 'b', 'minute', '0'], ['f', 'b', 'second', '0']),
+      S('System.out.println("After swap: "', '', ['ret'], ['ret'], ['p', 'After swap: 11:11:12 PM']),
+      S('System.out.println("            "', '', ['p', '            12:00:00 AM'])
+    ]
+  });
+
   T('pv-prim', {
     code: code`
 public class PrimitivePass {
@@ -943,6 +1022,167 @@ public class Main {
     ]
   });
 
+  // ---- encapsulation
+  T('co-enc-bank', {
+    code: code`
+public class BankAccount {
+    // 1. Private fields: hidden from outside classes
+    private String accountNumber;
+    private double balance;
+    private boolean active = true;
+
+    public BankAccount(String accountNumber, double initialBalance) {
+        this.accountNumber = accountNumber;
+        setBalance(initialBalance); // Reuse setter validation inside constructor!
+    }
+
+    // 2. Public Getter (read-only access for accountNumber - no setter provided!)
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    // Naming convention: boolean getters often start with "is" instead of "get"
+    public boolean isActive() {
+        return active;
+    }
+
+    // 3. Public Setter with validation logic
+    public void setBalance(double balance) {
+        if (balance >= 0) {
+            this.balance = balance;
+        } else {
+            System.out.println("Error: Balance cannot be negative.");
+        }
+    }
+
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount("AC-101", 500.0);
+
+        // acc.balance = -999;          // COMPILE ERROR: balance has private access
+        acc.setBalance(-999);           // Blocked safely by setter validation
+        acc.setBalance(750.0);          // Allowed
+
+        System.out.println(acc.getAccountNumber() + ": $" + acc.getBalance());
+    }
+}`,
+    expect: 'Error: Balance cannot be negative.\nAC-101: $750.0',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('BankAccount acc = new BankAccount("AC-101", 500.0);', 'The object gets default values first: null, 0.0, false.', ['new', 'a', 'BankAccount', { accountNumber: 'null', balance: '0.0', active: 'false' }], ['call', 'BankAccount(String accountNumber, double initialBalance)', { this: '@a', accountNumber: '"AC-101"', initialBalance: '500.0' }]),
+      S('private boolean active = true;', 'Field initialisers run before the constructor body.', ['f', 'a', 'active', 'true']),
+      S('this.accountNumber = accountNumber;', '', ['f', 'a', 'accountNumber', '"AC-101"']),
+      S('setBalance(initialBalance);', 'The constructor <b>reuses the setter</b>, so even the starting balance goes through the validation check.', ['call', 'setBalance(double balance)', { this: '@a', balance: '500.0' }]),
+      S('if (balance >= 0) {', '500.0 ≥ 0, so the value is accepted.'),
+      S('this.balance = balance;', '', ['f', 'a', 'balance', '500.0']),
+      S('acc.setBalance(-999);', 'Writing <code>acc.balance = -999;</code> would not compile: balance is private. The only way in is the setter.', ['ret'], ['ret'], ['v', 'acc', '@a'], ['call', 'setBalance(double balance)', { this: '@a', balance: '-999.0' }]),
+      S('if (balance >= 0) {', '-999 &lt; 0 → the else branch. The field is <b>not</b> touched.'),
+      S('System.out.println("Error:', '', ['p', 'Error: Balance cannot be negative.']),
+      S('acc.setBalance(750.0);', '', ['ret'], ['call', 'setBalance(double balance)', { this: '@a', balance: '750.0' }]),
+      S('this.balance = balance;', 'Valid → stored.', ['f', 'a', 'balance', '750.0']),
+      S('System.out.println(acc.getAccountNumber()', 'Reading also goes through methods: getAccountNumber() and getBalance(). accountNumber has a getter but no setter, so it is <b>read-only</b>.', ['ret'], ['p', 'AC-101: $750.0'])
+    ]
+  });
+
+  T('co-enc-leak', {
+    code: code`
+import java.util.Arrays;
+
+class LeakyGrades {
+    private int[] scores;
+    LeakyGrades(int[] scores) { this.scores = scores; }        // keeps the caller's array
+    int[] getScores() { return scores; }                       // hands out the private array
+}
+
+class Grades {
+    private int[] scores;
+    Grades(int[] scores) { this.scores = scores.clone(); }     // defensive copy IN
+    int[] getScores() { return scores.clone(); }               // defensive copy OUT
+}
+
+public class LeakDemo {
+    public static void main(String[] args) {
+        int[] initial = {85, 90};
+        LeakyGrades bad = new LeakyGrades(initial);
+        Grades good = new Grades(initial);
+
+        initial[1] = 70;               // the caller edits its own array later
+
+        int[] leaked = bad.getScores();
+        leaked[0] = 0;                 // writes straight into bad's private array!
+
+        int[] copy = good.getScores();
+        copy[0] = 0;                   // changes only the copy
+
+        System.out.println("Leaky: " + Arrays.toString(bad.getScores()));
+        System.out.println("Safe:  " + Arrays.toString(good.getScores()));
+    }
+}`,
+    expect: 'Leaky: [0, 70]\nSafe:  [85, 90]',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('int[] initial = {85, 90};', '', ['arr', 'I', 'int', ['85', '90']], ['v', 'initial', '@I']),
+      S('LeakyGrades bad = new LeakyGrades(initial);', '', ['new', 'b', 'LeakyGrades', { scores: 'null' }], ['call', 'LeakyGrades(int[] scores)', { this: '@b', scores: '@I' }]),
+      S('this.scores = scores; }', 'Leak #1: the private field now points to the <b>caller’s</b> array #1. main still holds an arrow to the same array.', ['f', 'b', 'scores', '@I']),
+      S('Grades good = new Grades(initial);', '', ['ret'], ['v', 'bad', '@b'], ['new', 'g', 'Grades', { scores: 'null' }], ['call', 'Grades(int[] scores)', { this: '@g', scores: '@I' }]),
+      S('this.scores = scores.clone();', '<b>Defensive copy in</b>: clone() makes a new array, and only the object holds an arrow to it.', ['arr', 'C', 'int', ['85', '90']], ['f', 'g', 'scores', '@C']),
+      S('initial[1] = 70;', 'main changes its own array… which is also bad’s “private” array. good’s copy is untouched.', ['ret'], ['v', 'good', '@g'], ['f', 'I', 1, '70']),
+      S('int[] leaked = bad.getScores();', '', ['call', 'getScores()', { this: '@b' }]),
+      S('return scores; }', 'Leak #2: the getter returns the <b>arrow itself</b>. Now the caller can write into the private array without any setter.', ['ret'], ['v', 'leaked', '@I']),
+      S('leaked[0] = 0;', 'No setter, no validation, yet bad’s data changed.', ['f', 'I', 0, '0']),
+      S('int[] copy = good.getScores();', '', ['call', 'getScores()', { this: '@g' }]),
+      S('return scores.clone(); }', '<b>Defensive copy out</b>: the caller gets a brand-new array, not the private one.', ['arr', 'K', 'int', ['85', '90']], ['ret'], ['v', 'copy', '@K']),
+      S('copy[0] = 0;', 'Only the copy changes. good’s array is still [85, 90].', ['f', 'K', 0, '0']),
+      S('System.out.println("Leaky: "', 'private only stops people <b>naming</b> the field. It doesn’t stop them using an arrow you handed out.', ['p', 'Leaky: [0, 70]']),
+      S('System.out.println("Safe:  "', '', ['p', 'Safe:  [85, 90]'])
+    ]
+  });
+
+  T('co-enc-singleton', {
+    code: code`
+class Config {
+    private static Config instance;      // the one shared object
+    private int count = 0;
+
+    private Config() { }                 // nobody outside can write new Config()
+
+    public static Config getInstance() {
+        if (instance == null) {
+            instance = new Config();
+        }
+        return instance;
+    }
+
+    public int next() { return ++count; }
+}
+
+public class SingletonDemo {
+    public static void main(String[] args) {
+        // Config c = new Config();      // ERROR: Config() has private access in Config
+        Config a = Config.getInstance();
+        Config b = Config.getInstance();
+        System.out.println(a == b);
+        System.out.println(a.next() + " " + b.next());
+    }
+}`,
+    expect: 'true\n1 2',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Config a = Config.getInstance();', 'The constructor is private, so main can’t call <code>new Config()</code>. It must ask the static method. The static field starts as null.', ['s', 'Config', 'instance', 'null'], ['call', 'getInstance()']),
+      S('if (instance == null) {', 'First call: no object yet.'),
+      S('instance = new Config();', 'Inside its own class the private constructor is allowed.', ['new', 'k', 'Config', { count: '0' }], ['s', 'Config', 'instance', '@k']),
+      S('return instance;', '', ['ret'], ['v', 'a', '@k']),
+      S('Config b = Config.getInstance();', '', ['call', 'getInstance()']),
+      S('if (instance == null) {', 'Second call: instance is already set, so no new object is created.'),
+      S('return instance;', 'The same arrow again.', ['ret'], ['v', 'b', '@k']),
+      S('System.out.println(a == b);', '<code>==</code> compares arrows: both point to #1.', ['p', 'true']),
+      S('System.out.println(a.next()', 'One object, one count: a.next() makes it 1, b.next() makes it 2.', ['f', 'k', 'count', '1'], ['f', 'k', 'count', '2'], ['p', '1 2'])
+    ]
+  });
+
   // ================================================================== quizzes
   Qz.c1 = { q: '<p>What is <code>new Demo().a</code>?</p>' + c('class Demo {\n    int a = 5;\n    { a = a * 2; }\n    Demo() { a = a + 1; }\n    { a = a + 3; }\n}'), opts: ['6', '11', '14', '16'], ans: 2, why: '<p>Top-to-bottom pass first: 5 → ×2 = 10 → +3 = 13. The constructor body runs last: 13 + 1 = <b>14</b>.</p>' };
   Qz.c2 = { q: '<p><code>P(int x, String s)</code> starts with <code>this(x)</code>. The class has one instance block. How many times does the block run for <code>new P(1, "N")</code>?</p>', opts: ['0', '1', '2', 'Once per constructor in the chain'], ans: 1, why: '<p>Instance blocks run <b>once per object</b>, at the start of the constructor that does not call <code>this(...)</code>. Two constructors run, but the block runs once (Spring 2024 Q3, Fall 2025 Q2).</p>' };
@@ -953,6 +1193,10 @@ public class Main {
   Qz.c7 = { q: '<p>Which class compiles?</p>', opts: ['<code>class A { { a = 5; } int a; }</code>', '<code>class B { { System.out.println(b); } int b; }</code>', 'Both', 'Neither'], ans: 0, why: '<p>An instance block may <b>write</b> a field declared lower down, but may not <b>read</b> it by its bare name (“illegal forward reference”). <code>this.b</code> would be allowed and would read the default 0.</p>' };
   Qz.c10 = { q: '<p><code>Student</code> has fields <code>String name</code> and <code>int[] marks</code>, and this copy constructor:</p>' + c('Student(Student other) {\n    this.name = other.name;\n    this.marks = other.marks;\n}') + '<p>After <code>Student b = new Student(a); b.marks[0] = 0;</code>, what is <code>a.marks[0]</code>?</p>', opts: ['Unchanged', '0', 'Compile error', 'NullPointerException'], ans: 1, why: '<p>A <b>shallow</b> copy: two Student objects, but both <code>marks</code> fields point to the same array. Write <code>this.marks = other.marks.clone();</code> for a deep copy.</p>' };
   Qz.c9 = { q: '<p>The class <code>Point</code> has only <code>public void Point(int x, int y) { … }</code>. What happens?</p>' + c('Point a = new Point();\nPoint b = new Point(5, 10);'), opts: ['Both lines compile', 'Only <code>new Point()</code> compiles', 'Only <code>new Point(5, 10)</code> compiles', 'Neither compiles'], ans: 1, why: '<p>Because of <code>void</code>, that is a <b>method</b>, not a constructor. The class therefore has no constructors, so Java supplies the default <code>Point()</code>. There is no constructor taking (int, int).</p>' };
+  Qz.c11 = { q: '<p><code>Parent</code> (package <code>alpha</code>) has <code>protected int code;</code>. <code>Child extends Parent</code> lives in package <code>beta</code>. Inside a Child method, which line does <b>not</b> compile?</p>', opts: ['<code>System.out.println(code);</code>', '<code>System.out.println(new Child().code);</code>', '<code>Parent p = new Child(); System.out.println(p.code);</code>', 'All three compile'], ans: 2, why: '<p>Outside the package, a subclass may use a protected member only through <b>its own type</b> (this, Child). The compiler checks the reference type, <code>Parent</code>, not the object behind it, so <code>p.code</code> fails: “code has protected access in Parent”.</p>' };
+  Qz.c12 = { q: '<p>Inside class <code>Account</code> (field <code>private double balance;</code>):</p>' + c('boolean richer(Account other) {\n    return this.balance > other.balance;\n}') + '<p>What happens?</p>', opts: ['Compile error: other.balance is private', 'Compiles and works', 'Compiles but throws at runtime', 'Only compiles if balance is protected'], ans: 1, why: '<p><code>private</code> limits access to the <b>class</b>, not to one object. Any Account code can read the private fields of any Account. That is how copy constructors and equals() work.</p>' };
+  Qz.c13 = { q: '<p>Which of these is a compile error?</p>', opts: ['<code>public class Shop { }</code> in Shop.java', '<code>class Shop { }</code> in Shop.java', '<code>private class Shop { }</code> in Shop.java', '<code>private class Item { }</code> nested inside Shop'], ans: 2, why: '<p>A <b>top-level</b> class may only be <code>public</code> or have no modifier (package-private). javac: “modifier private not allowed here”. A <b>nested</b> class is a member, so it may use all four.</p>' };
+  Qz.c14 = { q: '<p>The parent has <code>protected void start()</code>. Which override in the child compiles?</p>', opts: ['<code>private void start()</code>', '<code>void start()</code> (no modifier)', '<code>public void start()</code>', 'None: protected methods can’t be overridden'], ans: 2, why: '<p>An override may keep the access or make it <b>wider</b>: protected → public is fine. Package-private or private would be narrower: “attempting to assign weaker access privileges”.</p>' };
   Qz.c8 = { q: '<p>The parameter is named <code>c1</code>; main calls <code>update(c2)</code>. Inside update, <code>c1.name = "X"</code>. Whose name changes?</p>', opts: ['main’s c1', 'main’s c2', 'Nobody’s', 'Compile error: names must match'], ans: 1, why: '<p>Parameter names don’t matter, only which <b>object</b> the arrow points to. The parameter got a copy of c2’s arrow (Spring 2019 Q4(a)). Track objects, not names.</p>' };
 
   // ================================================================== page
@@ -1401,26 +1645,124 @@ ${c(`void test() {
       {
         id: 'encapsulation', title: 'Encapsulation, access modifiers, getters &amp; setters', qlinks: 'encapsulation',
         html: `<p>Encapsulation = make the fields <code>private</code> and expose controlled access through methods. That lets the class enforce its own rules (balance ≥ 0, age not negative, read-only id).</p>
-${c(`public class Account {
-    private double balance;                 // hidden
-
-    public double getBalance() {            // getter: read access
-        return balance;
-    }
-    public void setBalance(double balance) {// setter: write access with validation
-        if (balance >= 0) this.balance = balance;
-        else System.out.println("Invalid balance");
-    }
-}`)}
+<h3>1. The four access modifiers</h3>
 <div class="table-wrap"><table><tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (other package)</th><th>Everywhere</th></tr>
 <tr><td><code>private</code></td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
 <tr><td>(default, none)</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
-<tr><td><code>protected</code></td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+<tr><td><code>protected</code></td><td>✅</td><td>✅</td><td>✅ <small>(through its own type only, see 3)</small></td><td>❌</td></tr>
 <tr><td><code>public</code></td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr></table></div>
-<ul><li><b>Read-only</b> field: a getter only (often plus <code>final</code>). <b>Write-only</b>: a setter only.</li>
-<li>Getter for a boolean is usually <code>isX()</code>; for anything else <code>getX()</code>.</li>
-<li>To use a class from another package it must be <code>public</code> and imported, and so must the constructor/method you call.</li>
-<li>A sub-package (<code>M1.M2</code>) is a <b>different</b> package. It gets no default access to <code>M1</code>.</li></ul>
+<div class="callout note"><b class="t">Top-level classes vs class members</b><ul>
+<li>A <b>top-level</b> class (the outer class in a .java file) can only be <code>public</code> or package-private (no modifier). <code>private class Shop</code> or <code>protected class Shop</code> at the top level → compile error: “modifier private not allowed here”.</li>
+<li><b>Fields, constructors, methods and nested classes</b> can use all four modifiers.</li></ul></div>
+<div data-widget="quiz" data-id="c13"></div>
+
+<h3>2. Encapsulation in practice: getters &amp; setters</h3>
+<ol><li>Declare the instance variables <code>private</code>, so other classes can’t corrupt them directly (e.g. set a balance to -5000).</li>
+<li>Provide <code>public</code> <b>getters</b> to read values and <code>public</code> <b>setters with validation</b> to change them safely.</li></ol>
+<p>Step through it: the bad value -999 has no way in except the setter, and the setter refuses it. The constructor reuses the setter, so the starting balance is checked too.</p>
+<div data-trace="co-enc-bank"></div>
+<ul><li><b>Read-only</b> field: a getter, no setter (<code>getAccountNumber()</code>), often plus <code>final</code>. <b>Write-only</b> field: a setter, no getter (e.g. <code>setPassword(...)</code>).</li>
+<li>Getter for a boolean is usually <code>isX()</code> (<code>isActive()</code>); for anything else <code>getX()</code>.</li></ul>
+
+<h3>3. The <code>protected</code> trap (a big exam topic)</h3>
+<p>Students often think protected means “usable in any subclass, anywhere”. That is only half true when the subclass is in a <b>different package</b>:</p>
+<ul><li>✅ The subclass <b>can</b> use the protected member it inherited itself: <code>code</code>, <code>this.code</code>, or through a <code>Child</code> reference.</li>
+<li>❌ It <b>cannot</b> use it through a reference of the <b>Parent</b> type, even if that reference actually points to a Child.</li></ul>
+${c(`// File 1: alpha/Parent.java
+package alpha;
+
+public class Parent {
+    protected int code = 42;
+}`)}
+${c(`// File 2: beta/Child.java
+package beta;
+import alpha.Parent;
+
+public class Child extends Parent {
+    void testAccess() {
+        System.out.println(code);           // ✅ LEGAL: inherited directly
+        System.out.println(this.code);      // ✅ LEGAL: accessed via Child instance
+
+        Child c = new Child();
+        System.out.println(c.code);         // ✅ LEGAL: reference type is Child
+
+        Parent p = new Parent();
+        // System.out.println(p.code);      // ❌ COMPILE ERROR: protected member via Parent reference outside package alpha!
+
+        Parent poly = new Child();
+        // System.out.println(poly.code);   // ❌ COMPILE ERROR: compiler checks reference type (Parent), not runtime object!
+    }
+}`)}
+<div class="table-wrap"><table><tr><th>Line inside Child (package beta)</th><th>Reference type</th><th>Compiles?</th></tr>
+<tr><td><code>code</code> / <code>this.code</code></td><td>Child (itself)</td><td>✅</td></tr>
+<tr><td><code>c.code</code></td><td>Child</td><td>✅</td></tr>
+<tr><td><code>p.code</code></td><td>Parent</td><td>❌ “code has protected access in Parent”</td></tr>
+<tr><td><code>poly.code</code></td><td>Parent (object is a Child)</td><td>❌ same error: the compiler only looks at the declared type</td></tr>
+<tr><td>any of these from a class in package <code>alpha</code></td><td>any</td><td>✅ same package, so protected acts like default</td></tr></table></div>
+<div data-widget="quiz" data-id="c11"></div>
+
+<h3>4. The encapsulation leak: returning mutable objects or arrays</h3>
+<p>Even with a <code>private</code> field, handing out a direct reference to a mutable object (an array, a <code>Date</code>, a list) breaks encapsulation: the caller can change your data without going through any setter.</p>
+${c(`import java.util.Arrays;
+
+public class Grades {
+    private int[] scores;
+
+    public Grades(int[] scores) {
+        // Defensive copy on input so caller's later changes don't affect this object
+        this.scores = scores.clone();
+    }
+
+    // ❌ LEAKY GETTER: Returns direct reference to private array!
+    /*
+    public int[] getScores() {
+        return scores;
+    }
+    */
+
+    // ✅ PROPER ENCAPSULATION: Returns a defensive copy
+    public int[] getScores() {
+        return scores.clone();
+    }
+
+    public static void main(String[] args) {
+        int[] initial = {85, 90};
+        Grades g = new Grades(initial);
+
+        int[] leaked = g.getScores();
+        leaked[0] = 0; // Modifies the copy, NOT g's private array!
+
+        System.out.println(Arrays.toString(g.getScores()));
+    }
+}
+// Output: [85, 90]`)}
+<p>The visualiser puts a leaky class and the safe class side by side. Watch which arrays the arrows point to: the leaky object shares array #1 with main, the safe one never does.</p>
+<div data-trace="co-enc-leak"></div>
+<div class="callout tip"><b class="t">Rule</b>Copy <b>in</b> (constructor/setter: <code>this.scores = scores.clone();</code>) and copy <b>out</b> (getter: <code>return scores.clone();</code>). Strings need no copy: they are immutable.</div>
+
+<h3>5. Classic exam traps &amp; “find the error” rules</h3>
+<ol>
+<li><b>Private members are not inherited.</b> A subclass can’t name the parent’s private fields or methods; it works with them only through inherited public/protected getters and setters.
+${c(`class Base {
+    private int secret = 1;
+    public int getSecret() { return secret; }
+}
+class Der extends Base {
+    void f() {
+        System.out.println(secret);       // ❌ secret has private access in Base
+        System.out.println(getSecret());  // ✅
+    }
+}`)}</li>
+<li><b>Private is per class, not per object.</b> Inside <code>BankAccount</code>, <code>otherAccount.balance</code> is completely legal even though balance is private. This is why copy constructors work.
+<div data-widget="quiz" data-id="c12"></div></li>
+<li><b>An override can’t reduce visibility.</b> Keep it the same or make it more open: protected → public is legal; public → protected or private is a compile error (“attempting to assign weaker access privileges”).
+<div data-widget="quiz" data-id="c14"></div></li>
+<li><b>No access modifiers on local variables.</b> <code>private int x = 5;</code> inside a method → compile error (“illegal start of expression”). Locals live only inside their block, so they never take access modifiers.</li>
+<li><b>Private constructors</b> stop outside classes calling <code>new ClassName()</code> (“ClassName() has private access”). Exams test this in two places:
+<ul><li><b>Utility classes</b> like <code>java.lang.Math</code>: every method is static, so creating an object makes no sense.</li>
+<li>The <b>Singleton pattern</b>: the class creates one shared object itself and hands it out through <code>public static getInstance()</code>.</li></ul>
+<div data-trace="co-enc-singleton"></div></li>
+</ol>
 <div class="callout tip"><b class="t">Marks you can collect every trimester ${PP('Summer 2024 Q1, Fall 2024 Q1')}</b>Getter: <code>public double getSalary() { return salary; }</code>. Setter: <code>public void setSalary(double salary) { this.salary = salary; }</code>. Add validation in the setter (<code>if (age &gt;= 0)</code>) and call the setter from the constructor ${PP('Summer 2025 Q3, Fall 2023 Q2(a)')}.</div>
 <div class="callout trap"><b class="t">Traps seen in the papers</b><ul>
 <li>${PP('Summer 2019 Q2(a), Spring 2025 Q4(a)')} Reading <code>s1.name</code> from another class when name is private → error. Use the getter.</li>

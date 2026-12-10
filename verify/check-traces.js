@@ -70,7 +70,10 @@ function exportOrCompare(name, dir, src, expected, stdin) {
 const origWarn = console.warn; console.warn = () => {};
 for (const q of OOP.questions) {
   const tr = typeof q.trace === 'string' ? OOP.traces[q.trace] : q.trace;
-  if (tr && tr.steps) checkSteps(q.id, tr.code || q.given, tr.steps, q.answer && q.answer.output);
+  // A trace with its own program and expected output (e.g. one part of a bigger question) is checked
+  // against that output; its program is run through Java via the demo_* folders below.
+  const own = tr && tr.code && tr.expect != null;
+  if (tr && tr.steps) checkSteps(q.id, tr.code || q.given, tr.steps, own ? tr.expect : q.answer && q.answer.output);
   const dir = path.join(__dirname, 'q' + q.id.replace('-q', '_').replace(/[()]/g, ''));
   const exp = path.join(dir, 'expected.txt');
   if (q.run && q.answer && q.answer.output) {

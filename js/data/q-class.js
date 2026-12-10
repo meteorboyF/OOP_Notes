@@ -1731,7 +1731,16 @@ public class Main {
     }
 }`,
     answer: {
-      html: '<p><b>2 objects</b>: the Messi object (only referenced by the parameter while changePosition ran) and the Modric object (after <code>p2 = p3</code>). Ramos is held by p1, Neymar by p2 and p3.</p>'
+      html: '<p><b>2 objects</b> are eligible: Messi and Modric.</p>' +
+        '<p><b>How to solve it:</b> number every object as it is created, write where each variable points after each line, and at the end cross out every object that no variable points to.</p>' +
+        '<div class="table-wrap"><table><tr><th>Line</th><th>p1</th><th>p2</th><th>p3</th><th>Note</th></tr>' +
+        '<tr><td><code>p1 = new Player("Ramos", …)</code></td><td>#1 Ramos</td><td>–</td><td>–</td><td></td></tr>' +
+        '<tr><td><code>p2 = new Player("Modric", …)</code></td><td>#1</td><td>#2 Modric</td><td>–</td><td></td></tr>' +
+        '<tr><td><code>p3 = new Player("Neymar", …)</code></td><td>#1</td><td>#2</td><td>#3 Neymar</td><td></td></tr>' +
+        '<tr><td><code>changePosition(new Player("Messi", …), …)</code></td><td>#1</td><td>#2</td><td>#3</td><td>#4 Messi is referenced <b>only</b> by the parameter p. Its position changes to "MidField", then the method returns, p disappears, and #4 is <b>unreachable</b>.</td></tr>' +
+        '<tr><td><code>p2 = p3;</code></td><td>#1</td><td>#3</td><td>#3</td><td>Nothing points to #2 Modric any more.</td></tr></table></div>' +
+        '<p>Still reachable: #1 Ramos (p1) and #3 Neymar (p2 and p3). Unreachable: #2 Modric and #4 Messi → <b>2</b>.</p>' +
+        '<div class="callout trap"><b class="t">Trap</b>An object created right inside a method call (<code>method(new X(...))</code>) and not stored by main becomes garbage as soon as the method returns. Count it.</div>'
     },
     trace: {
       steps: [
@@ -1765,7 +1774,16 @@ public class Student {
         s1 = s3;
     }
 }`,
-    answer: { html: '<p><b>1 object</b> (Sam). After the code: s1 → John, s2 → Mike, s3 → John. Mike is still held by s2.</p>' },
+    answer: { html: '<p><b>1 object</b> is eligible: Sam.</p>' +
+      '<p><b>How to solve it:</b> track where each variable points after every line. An assignment <code>a = b</code> copies the arrow; it never copies the object.</p>' +
+      '<div class="table-wrap"><table><tr><th>Line</th><th>s1</th><th>s2</th><th>s3</th><th>Note</th></tr>' +
+      '<tr><td><code>s1 = new Student("Sam")</code></td><td>#1 Sam</td><td>–</td><td>–</td><td></td></tr>' +
+      '<tr><td><code>s2 = new Student("Mike")</code></td><td>#1</td><td>#2 Mike</td><td>–</td><td></td></tr>' +
+      '<tr><td><code>s3 = new Student("John")</code></td><td>#1</td><td>#2</td><td>#3 John</td><td></td></tr>' +
+      '<tr><td><code>s1 = s2;</code></td><td>#2</td><td>#2</td><td>#3</td><td>Nothing points to #1 Sam → eligible.</td></tr>' +
+      '<tr><td><code>s1 = s3;</code></td><td>#3</td><td>#2</td><td>#3</td><td>s1 leaves Mike, but s2 still holds him.</td></tr></table></div>' +
+      '<p>Draw it as three boxes: Sam with no arrows (crossed out), Mike ← s2, John ← s1 and s3.</p>' +
+      '<div class="callout trap"><b class="t">Trap</b>Don’t count Mike: an object is garbage only when <b>no</b> variable points to it, not when one variable moves away.</div>' },
     trace: {
       steps: [
         S('Student s1 = new Student("Sam");', '', ['call', 'main()'], ['new', 'a', 'Student', { name: '"Sam"' }], ['v', 's1', '@a']),
@@ -1798,7 +1816,15 @@ public class Cookie {
         c2 = c4;
     }
 }`,
-    answer: { html: '<p><b>2 objects</b>: W (lost at <code>c1 = c2</code>) and X (lost at <code>c2 = c4</code>; c1 had already moved on to Y). Final: c1 → Y, c2 → Z, c3 → Y, c4 → Z.</p>' },
+    answer: { html: '<p><b>2 objects</b> are eligible: W and X.</p>' +
+      '<p><b>How to solve it:</b> after each assignment, write where every variable points <b>now</b>. Each line uses the arrows as they are at that moment.</p>' +
+      '<div class="table-wrap"><table><tr><th>Line</th><th>c1</th><th>c2</th><th>c3</th><th>c4</th><th>Note</th></tr>' +
+      '<tr><td>4 × <code>new Cookie(…)</code></td><td>#1 W</td><td>#2 X</td><td>#3 Y</td><td>#4 Z</td><td></td></tr>' +
+      '<tr><td><code>c1 = c2;</code></td><td>#2</td><td>#2</td><td>#3</td><td>#4</td><td>W has no arrow → eligible.</td></tr>' +
+      '<tr><td><code>c1 = c3;</code></td><td>#3</td><td>#2</td><td>#3</td><td>#4</td><td>X is still held by c2.</td></tr>' +
+      '<tr><td><code>c2 = c4;</code></td><td>#3</td><td>#4</td><td>#3</td><td>#4</td><td>Now nothing points to X → eligible.</td></tr></table></div>' +
+      '<p>Final picture: W and X with no arrows (crossed out), Y ← c1, c3, Z ← c2, c4.</p>' +
+      '<div class="callout trap"><b class="t">Trap</b>X looks safe after <code>c1 = c3</code>, but c2 was its <b>last</b> arrow. When c2 moves, X is lost. Always check every variable, not just the one that changed.</div>' },
     tips: ['Draw the final arrows only. Then count the boxes with no arrow pointing at them.'],
     trace: {
       steps: [
@@ -1843,7 +1869,13 @@ class Main {
     answer: {
       output: `Name : Karim ID : 102
 Name : Rahim ID : 101`,
-      html: '<p>Inside getStudent the parameter is re-pointed to a new object, which is then <b>returned</b>. main stores the returned reference in s2 (and s3). main’s s1 still points to Karim.</p>'
+      html: '<p>Line by line:</p><ol>' +
+        '<li><code>Student s1 = new Student("Karim", 102);</code> → object #1 Karim. First line prints <code>Name : Karim ID : 102</code>.</li>' +
+        '<li><code>s1.getStudent(s1)</code>: the parameter (also named s1!) gets a <b>copy</b> of main’s arrow to #1.</li>' +
+        '<li><code>s1 = new Student("Rahim", 101);</code> inside the method re-points only the <b>local</b> parameter to a new object #2. main’s s1 still points to Karim (pass-by-value).</li>' +
+        '<li><code>return s1;</code> hands back the arrow to #2, and main stores it in <b>s2</b>. <code>s3 = s2</code> copies that arrow, so s3 → #2 Rahim.</li>' +
+        '<li>Second line prints s3’s object: <code>Name : Rahim ID : 101</code>.</li></ol>' +
+        '<div class="callout trap"><b class="t">Trap</b>Reassigning a parameter never changes the caller’s variable, but <b>returning</b> it does give the caller the new object, if the caller stores the result. Here it does (in s2), so the new student is printed. Had main printed <code>s1.name</code> it would still be Karim.</div>'
     },
     trace: {
       steps: [
@@ -1886,7 +1918,13 @@ public class RefFunc {
         System.out.println(obj1.a + "\t" + obj2.b);
     }
 }`,
-    answer: { output: '5\t8', html: '<p>The swap happens only between the method’s local copies. obj1 still → (5, 6), obj2 still → (7, 8). Output: <code>5</code>, a tab, <code>8</code>.</p>' },
+    answer: { output: '5\t8', html: '<p>Line by line:</p><ol>' +
+      '<li>obj1 → #1 (a = 5, b = 6), obj2 → #2 (a = 7, b = 8).</li>' +
+      '<li><code>SwapFunc.swapReference(obj1, obj2)</code>: Java is pass-by-value, so the parameters a and b receive <b>copies</b> of the two arrows (a → #1, b → #2).</li>' +
+      '<li><code>c = a; a = b; b = c;</code> swaps the <b>local</b> arrows: a → #2, b → #1. No object’s fields change.</li>' +
+      '<li>The method returns and its variables disappear. main’s obj1 still → #1 and obj2 still → #2.</li>' +
+      '<li><code>obj1.a + "\\t" + obj2.b</code> = 5, a tab, 8 → <code>5	8</code>.</li></ol>' +
+      '<div class="callout trap"><b class="t">Trap</b>A swap of parameters never affects the caller. If the answer were “7 6” the method would have had to swap the <b>fields</b> (<code>a.a</code> with <code>b.a</code> …). Also write the tab as a gap, not as “\\t”.</div>' },
     traps: ['A “swap two objects” method that only assigns parameters can <b>never</b> work in Java. To swap, you must swap the <b>fields</b> (see Spring 2018 Q1(a)).'],
     trace: {
       steps: [
@@ -2028,7 +2066,14 @@ public class Application {
 }`,
     answer: { output: `Sirius
 Harry
-Sirius`, html: '<p>Assignments copy arrows, one line at a time. When <code>w3 = w1</code> runs, w1 already points to Sirius, so this is not a rotation. Hagrid becomes eligible for GC.</p>' },
+Sirius`, html: '<p>Assignments copy arrows, one line at a time, using the arrows <b>as they are now</b>:</p>' +
+      '<div class="table-wrap"><table><tr><th>Line</th><th>w1</th><th>w2</th><th>w3</th><th>Note</th></tr>' +
+      '<tr><td>3 × <code>new Wizard(…)</code></td><td>#1 Hagrid</td><td>#2 Sirius</td><td>#3 Harry</td><td></td></tr>' +
+      '<tr><td><code>w1 = w2;</code></td><td>#2</td><td>#2</td><td>#3</td><td>Hagrid has no arrow → eligible for GC.</td></tr>' +
+      '<tr><td><code>w2 = w3;</code></td><td>#2</td><td>#3</td><td>#3</td><td></td></tr>' +
+      '<tr><td><code>w3 = w1;</code></td><td>#2</td><td>#3</td><td>#2</td><td>w1 is <b>already</b> Sirius, not Hagrid.</td></tr></table></div>' +
+      '<p>So w1 → Sirius, w2 → Harry, w3 → Sirius, and the output is Sirius, Harry, Sirius.</p>' +
+      '<div class="callout trap"><b class="t">Trap</b>It looks like a rotation (Hagrid ends up in w3), but a temp variable is missing, so Hagrid is lost at the first line. Never read the three lines as one swap.</div>' },
     traps: ['This is not a “rotate”. Apply each line to the <b>current</b> state.'],
     trace: {
       steps: [
