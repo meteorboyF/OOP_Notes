@@ -1,0 +1,9 @@
+A: instance block
+A()
+B()
+C: instance block
+C(String): hi
+C()
+A: instance block
+A(String): x
+B(String): x

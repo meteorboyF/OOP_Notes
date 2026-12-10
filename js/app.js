@@ -33,6 +33,47 @@
       '<span class="badges">' + badgesFor(q) + (done.has(q.id) ? '<span class="done-mark" title="Marked done">✅</span>' : '') + '</span></a>';
   }
 
+  // A past-question row that expands in place: question, traps, answer, visualiser and tips,
+  // with no page change and no reveal button. The body is built the first time it opens.
+  function qExpandItem(q) {
+    return '<details class="card pitem" data-qid="' + q.id + '"><summary class="qitem"><span class="qnum">' + q.paper + ' · Q' + esc(q.qno) + '</span>' +
+      '<span><span class="ttl">' + esc(q.title) + '</span><br><span class="sub">' + esc(PAPERS[q.paper]) + ' · ' + q.sub.map(s => SUBTOPICS[s]).join(', ') + '</span></span>' +
+      '<span class="badges">' + badgesFor(q) + (done.has(q.id) ? '<span class="done-mark" title="Marked done">✅</span>' : '') + '<span class="chev">▾</span></span></summary><div class="pbody"></div></details>';
+  }
+  function qExpandBody(q) {
+    const tr = traceOf(q);
+    return '<div class="prose">' + q.prompt + '</div>' + (q.given ? codeBlock(q.given) : '') +
+      (q.givenOut ? '<p><b>Expected output given in the paper:</b></p>' + outBlock(q.givenOut) : '') +
+      (q.traps && q.traps.length ? '<h3>⚠️ Traps in this question</h3><ul class="tips-list">' + q.traps.map(t => '<li class="callout trap">' + t + '</li>').join('') + '</ul>' : '') +
+      '<h2 class="qx-h">✅ Answer</h2><div class="answer">' + answerHTML(q) + '</div>' +
+      (tr ? '<h3>▶ Trace it step by step</h3><p class="muted" style="margin-top:0">' + (tr.intro || 'Step through the code and watch the stack, heap and console change.') + '</p><div class="qx-trace"></div>' : '') +
+      (q.tips && q.tips.length ? '<h3>💡 Tricks &amp; tips</h3><ul class="tips-list">' + q.tips.map(t => '<li class="callout tip">' + t + '</li>').join('') + '</ul>' : '') +
+      '<div class="pfoot"><button class="btn small" data-done="' + q.id + '">' + (done.has(q.id) ? '✅ Done' : '☐ Mark as done') + '</button>' +
+      '<a class="btn small" href="#/q/' + q.id + '">Open on its own page ↗</a></div>';
+  }
+  function wireQExpand(root) {
+    root.querySelectorAll('details[data-qid]').forEach(d => d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      const body = d.querySelector('.pbody');
+      if (body.innerHTML) return;
+      const q = qById(d.dataset.qid);
+      body.innerHTML = qExpandBody(q);
+      wireCopy();
+      const tr = traceOf(q);
+      if (tr) OOP.Tracer.mount(body.querySelector('.qx-trace'), tr);
+      const b = body.querySelector('[data-done]');
+      b.onclick = () => {
+        done.has(q.id) ? done.delete(q.id) : done.add(q.id);
+        OOP.save('oop-done', Array.from(done));
+        b.textContent = done.has(q.id) ? '✅ Done' : '☐ Mark as done';
+        const mark = d.querySelector('summary .done-mark');
+        if (done.has(q.id) && !mark) d.querySelector('summary .chev').insertAdjacentHTML('beforebegin', '<span class="done-mark" title="Marked done">✅</span>');
+        if (!done.has(q.id) && mark) mark.remove();
+        updateProgress();
+      };
+    }));
+  }
+
   function updateProgress() {
     const total = OOP.questions.length + OOP.practice.length;
     const n = OOP.questions.filter(q => done.has(q.id)).length + OOP.practice.filter(p => done.has(p.id)).length;
@@ -98,11 +139,12 @@
           // group by subtopic (primary = first sub)
           box.innerHTML = subs.map(s => {
             const g = list.filter(q => q.sub[0] === s);
-            return g.length ? '<div class="section-head"><h2>' + esc(SUBTOPICS[s]) + '</h2><span class="muted">' + g.length + '</span></div><div class="qlist">' + g.map(qItem).join('') + '</div>' : '';
+            return g.length ? '<div class="section-head"><h2>' + esc(SUBTOPICS[s]) + '</h2><span class="muted">' + g.length + '</span></div><div class="qlist">' + g.map(qExpandItem).join('') + '</div>' : '';
           }).join('') || '<div class="empty">No questions match.</div>';
         } else {
-          box.innerHTML = list.length ? '<div class="qlist">' + list.map(qItem).join('') + '</div>' : '<div class="empty">No questions match.</div>';
+          box.innerHTML = list.length ? '<div class="qlist">' + list.map(qExpandItem).join('') + '</div>' : '<div class="empty">No questions match.</div>';
         }
+        wireQExpand(box);
         document.querySelectorAll('[data-fs]').forEach(c => c.classList.toggle('on', state.sub === c.dataset.fs));
         document.querySelectorAll('[data-ft]').forEach(c => c.classList.toggle('on', state.type === c.dataset.ft));
       };
@@ -123,7 +165,7 @@
       paperOrder.slice().reverse().map(p => {
         const qs = sortQs(OOP.questions.filter(q => q.paper === p));
         return '<div class="section-head"><h2>' + PAPERS[p] + '</h2><span class="muted">' + qs.length + ' covered</span></div>' +
-          (qs.length ? '<div class="qlist">' + qs.map(qItem).join('') + '</div>' : '<p class="muted">No Class/Object or Array questions in this paper (it is mostly inheritance / polymorphism).</p>');
+          (qs.length ? '<div class="qlist">' + qs.map(qExpandItem).join('') + '</div>' : '<p class="muted">No Class/Object or Array questions in this paper (it is mostly inheritance / polymorphism).</p>');
       }).join('') + '</div>';
   }
 
@@ -331,7 +373,7 @@
     else if (parts[0] === 'learn') { html = learnPage(parts[1]); anchor = parts[2]; }
     else if (parts[0] === 'questions') html = questionsPage(TOPIC_NAME[parts[1]] ? parts[1] : 'class');
     else if (parts[0] === 'q') { html = questionPage(parts[1]); const q = qById(parts[1]); nav = q ? 'questions/' + q.topic : ''; }
-    else if (parts[0] === 'papers') html = papersPage();
+    else if (parts[0] === 'papers') { html = papersPage(); setTimeout(() => wireQExpand(app)); }
     else if (parts[0] === 'practice') { html = practicePage(); setTimeout(wireExpand); }
     else if (parts[0] === 'lab') { html = labPage(); setTimeout(wireExpand); }
     else if (parts[0] === 'labmid') { html = labMidPage(); setTimeout(wireExpand); }

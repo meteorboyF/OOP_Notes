@@ -130,6 +130,9 @@ main { padding: 26px clamp(16px, 4vw, 44px) 80px; min-width: 0; outline: none; }
 .badge.basic { background: var(--good-soft); color: var(--good); border-color: transparent; }
 .badge.medium { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .badge.hard { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.badge.lec { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.badge.paper { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.callout b.t .badge { margin-right: 4px; vertical-align: 1px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 7px 14px; border-radius: 9px; font: 500 .9rem var(--sans); cursor: pointer; text-decoration: none; }
 .btn:hover { background: var(--panel-2); }
@@ -311,3 +314,4 @@ details.pitem[open] > summary { border-bottom: 1px solid var(--border); border-r
 details.pitem .pbody { padding: 4px 18px 16px; }
 details.pitem .pbody > .prose:first-child { margin-top: 10px; }
 details.pitem .pfoot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+details.pitem .pbody h2.qx-h { font-size: 1.1rem; margin: 22px 0 6px; padding-top: 14px; border-top: 1px solid var(--border); }

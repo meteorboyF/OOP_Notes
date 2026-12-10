@@ -1,0 +1,2 @@
+Alice's balance: 150.0
+Bob's balance: 550.0

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 here=$(pwd)
 out=${TMPDIR:-/tmp}/oopv
 status=0
-for d in q*/ p_*/ r*/ s_*/; do
+for d in q*/ p_*/ r*/ s_*/ demo_*/; do
   [ -d "$d" ] || continue
   d=${d%/}
   main=$(grep -l "static void main" "$d"/*.java | head -1)

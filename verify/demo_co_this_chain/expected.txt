@@ -1,0 +1,4 @@
+0. instance block (runs once)
+1. 2-arg constructor finished: Concert ($50)
+2. 1-arg constructor finished
+3. No-arg constructor finished

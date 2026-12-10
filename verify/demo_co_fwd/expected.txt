@@ -1,0 +1,3 @@
+block 1 sees this.a = 0
+block 2 sees a = 10
+10

@@ -11,10 +11,9 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console, CSS: { escape: s => s }, requestAnimationFrame: () => {} };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ['js/core.js', 'js/tracer.js', 'js/widgets.js', 'js/data/concepts.js', 'js/data/concepts-2.js', 'js/data/q-class.js', 'js/data/q-class-2.js', 'js/data/q-array.js', 'js/data/q-oop.js', 'js/data/q-oop-2.js', 'js/data/practice.js', 'js/data/practice-class.js', 'js/data/practice-oop.js', 'js/data/lab-outputs.js', 'js/data/lab-notes.js', 'js/data/lab-code.js', 'js/data/lab-ps1.js', 'js/data/lab-ps2.js', 'js/data/lab-ps34.js', 'js/data/lab-mid-notes.js', 'js/data/lab-mid.js', 'js/data/lab-mid-ps.js']) {
-  const p = path.join(root, f);
-  if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
-}
+// Load the same scripts the site loads, in the same order (everything except the router).
+const scripts = Array.from(fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="(js\/[^"]+)"/g), m => m[1]).filter(f => f !== 'js/app.js');
+for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const OOP = ctx.OOP;
 let fails = 0, checked = 0, javaChecked = 0;
 const norm = s => (s || '').replace(/\r/g, '').replace(/\s+$/, '');
@@ -84,6 +83,8 @@ for (const q of OOP.questions) {
 for (const id of Object.keys(OOP.traces)) {
   const tr = OOP.traces[id];
   if (tr.steps) checkSteps('trace:' + id, tr.code, tr.steps, tr.expect);
+  // demo traces on the notes pages: their expected output must also be what real Java prints
+  if (tr.expect != null && mainClassOf(tr.code)) exportOrCompare('trace:' + id, path.join(__dirname, 'demo_' + id.replace(/^demo-/, '').replace(/-/g, '_')), tr.code, tr.expect);
 }
 // practice: run builders with default input, and compare to p.output if given
 for (const p of OOP.practice) {

@@ -1,0 +1,7 @@
+Main: static block 1
+Main: static block 2
+main starts
+Helper: loading base
+Helper: static block, base = 7
+base + 1 = 8
+again: 7

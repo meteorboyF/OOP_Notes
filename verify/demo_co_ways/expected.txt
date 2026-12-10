@@ -1,0 +1,8 @@
+Player(Ana) created
+Hi, I am Ana
+Player(Bob) created
+Hi, I am Bob
+Player(Cid) created
+Welcome, Cid
+Player(Dev) created
+3
