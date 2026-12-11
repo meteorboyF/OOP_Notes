@@ -1141,45 +1141,87 @@ public class LeakDemo {
     ]
   });
 
-  T('co-enc-singleton', {
+  T('co-enc-transfer', {
     code: code`
-class Config {
-    private static Config instance;      // the one shared object
-    private int count = 0;
+public class BankAccount {
+    private double balance;
 
-    private Config() { }                 // nobody outside can write new Config()
-
-    public static Config getInstance() {
-        if (instance == null) {
-            instance = new Config();
-        }
-        return instance;
+    public BankAccount(double balance) {
+        this.balance = balance;
     }
 
-    public int next() { return ++count; }
-}
+    // Copy constructor accessing 'other.balance' directly
+    public BankAccount(BankAccount other) {
+        this.balance = other.balance;         // LEGAL: same class!
+    }
 
-public class SingletonDemo {
+    // Method directly modifying another BankAccount's private field
+    public void transferTo(BankAccount receiver, double amount) {
+        this.balance -= amount;
+        receiver.balance += amount;           // LEGAL: receiver is also a BankAccount
+    }
+
     public static void main(String[] args) {
-        // Config c = new Config();      // ERROR: Config() has private access in Config
-        Config a = Config.getInstance();
-        Config b = Config.getInstance();
-        System.out.println(a == b);
-        System.out.println(a.next() + " " + b.next());
+        BankAccount alice = new BankAccount(500);
+        BankAccount bob = new BankAccount(100);
+
+        alice.transferTo(bob, 150);
+        System.out.println("Alice: " + alice.balance + ", Bob: " + bob.balance);
     }
 }`,
-    expect: 'true\n1 2',
+    expect: 'Alice: 350.0, Bob: 250.0',
     steps: [
       S('public static void main', '', ['call', 'main()']),
-      S('Config a = Config.getInstance();', 'The constructor is private, so main can’t call <code>new Config()</code>. It must ask the static method. The static field starts as null.', ['s', 'Config', 'instance', 'null'], ['call', 'getInstance()']),
-      S('if (instance == null) {', 'First call: no object yet.'),
-      S('instance = new Config();', 'Inside its own class the private constructor is allowed.', ['new', 'k', 'Config', { count: '0' }], ['s', 'Config', 'instance', '@k']),
-      S('return instance;', '', ['ret'], ['v', 'a', '@k']),
-      S('Config b = Config.getInstance();', '', ['call', 'getInstance()']),
-      S('if (instance == null) {', 'Second call: instance is already set, so no new object is created.'),
-      S('return instance;', 'The same arrow again.', ['ret'], ['v', 'b', '@k']),
-      S('System.out.println(a == b);', '<code>==</code> compares arrows: both point to #1.', ['p', 'true']),
-      S('System.out.println(a.next()', 'One object, one count: a.next() makes it 1, b.next() makes it 2.', ['f', 'k', 'count', '1'], ['f', 'k', 'count', '2'], ['p', '1 2'])
+      S('BankAccount alice = new BankAccount(500);', 'The int 500 widens to the double parameter.', ['new', 'a', 'BankAccount', { balance: '0.0' }], ['call', 'BankAccount(double balance)', { this: '@a', balance: '500.0' }]),
+      S('this.balance = balance;', '', ['f', 'a', 'balance', '500.0']),
+      S('BankAccount bob = new BankAccount(100);', '', ['ret'], ['v', 'alice', '@a'], ['new', 'b', 'BankAccount', { balance: '0.0' }], ['call', 'BankAccount(double balance)', { this: '@b', balance: '100.0' }]),
+      S('this.balance = balance;', '', ['f', 'b', 'balance', '100.0']),
+      S('alice.transferTo(bob, 150);', 'this = alice, receiver = bob: two different objects of the <b>same class</b>.', ['ret'], ['v', 'bob', '@b'], ['call', 'transferTo(BankAccount receiver, double amount)', { this: '@a', receiver: '@b', amount: '150.0' }]),
+      S('this.balance -= amount;', '', ['f', 'a', 'balance', '350.0']),
+      S('receiver.balance += amount;', '<b>Trap 2</b>: this writes the private field of <b>another object</b>, and it compiles. private means “only code inside BankAccount”, and this code is inside BankAccount.', ['f', 'b', 'balance', '250.0']),
+      S('System.out.println("Alice: "', 'main is also inside BankAccount, so <code>alice.balance</code> works here. From a different class (e.g. Main) it would be a compile error.', ['ret'], ['p', 'Alice: 350.0, Bob: 250.0'])
+    ]
+  });
+
+  T('co-enc-singleton', {
+    code: code`
+class Database {
+    // 1. Single private static instance created inside Database itself
+    private static Database singleInstance = new Database();
+    public String connectionId = "DB-01";
+
+    // 2. Private constructor blocks external 'new Database()' calls
+    private Database() {}
+
+    // 3. Public static method hands out the single shared object
+    public static Database getInstance() {
+        return singleInstance;
+    }
+}
+
+public class TestSingleton {
+    public static void main(String[] args) {
+        // Database db = new Database();      // COMPILE ERROR: Database() has private access
+
+        Database db1 = Database.getInstance();
+        Database db2 = Database.getInstance();
+
+        db1.connectionId = "DB-99";           // Modify via db1
+        System.out.println(db2.connectionId); // db2 sees "DB-99" because db1 == db2!
+        System.out.println(db1 == db2);       // Prints true (same object in memory)
+    }
+}`,
+    expect: 'DB-99\ntrue',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Database db1 = Database.getInstance();', 'main can’t write <code>new Database()</code>: the constructor is private. It must ask the static method. This is the first use of Database, so the class is loaded first.'),
+      S('private static Database singleInstance = new Database();', 'Loading the class runs the static initialiser. Inside its own class the private constructor is allowed, so the <b>one and only</b> object is made here.', ['s', 'Database', 'singleInstance', 'null'], ['new', 'k', 'Database', { connectionId: '"DB-01"' }], ['s', 'Database', 'singleInstance', '@k']),
+      S('public static Database getInstance() {', '', ['call', 'getInstance()']),
+      S('return singleInstance;', '', ['ret'], ['v', 'db1', '@k']),
+      S('Database db2 = Database.getInstance();', 'The class is already loaded: no new object. getInstance() hands out the same arrow again.', ['call', 'getInstance()'], ['ret'], ['v', 'db2', '@k']),
+      S('db1.connectionId = "DB-99";', 'One object, two arrows.', ['f', 'k', 'connectionId', '"DB-99"']),
+      S('System.out.println(db2.connectionId);', 'db2 sees the change because db1 and db2 point to the same object.', ['p', 'DB-99']),
+      S('System.out.println(db1 == db2);', '<code>==</code> compares arrows: both point to #1.', ['p', 'true'])
     ]
   });
 
@@ -1741,28 +1783,103 @@ public class Grades {
 <div class="callout tip"><b class="t">Rule</b>Copy <b>in</b> (constructor/setter: <code>this.scores = scores.clone();</code>) and copy <b>out</b> (getter: <code>return scores.clone();</code>). Strings need no copy: they are immutable.</div>
 
 <h3>5. Classic exam traps &amp; “find the error” rules</h3>
-<ol>
-<li><b>Private members are not inherited.</b> A subclass can’t name the parent’s private fields or methods; it works with them only through inherited public/protected getters and setters.
-${c(`class Base {
-    private int secret = 1;
-    public int getSecret() { return secret; }
-}
-class Der extends Base {
-    void f() {
-        System.out.println(secret);       // ❌ secret has private access in Base
-        System.out.println(getSecret());  // ✅
+<p>Each trap with a small program that shows what compiles and what fails.</p>
+
+<h4>Trap 1: private members are NOT inherited</h4>
+<p>A subclass can’t read or call the parent’s private fields or methods by name. It must go through public or protected methods.</p>
+${c(`class Animal {
+    private String secretId = "A-99";
+
+    public String getSecretId() {
+        return secretId;
     }
-}`)}</li>
-<li><b>Private is per class, not per object.</b> Inside <code>BankAccount</code>, <code>otherAccount.balance</code> is completely legal even though balance is private. This is why copy constructors work.
-<div data-widget="quiz" data-id="c12"></div></li>
-<li><b>An override can’t reduce visibility.</b> Keep it the same or make it more open: protected → public is legal; public → protected or private is a compile error (“attempting to assign weaker access privileges”).
-<div data-widget="quiz" data-id="c14"></div></li>
-<li><b>No access modifiers on local variables.</b> <code>private int x = 5;</code> inside a method → compile error (“illegal start of expression”). Locals live only inside their block, so they never take access modifiers.</li>
-<li><b>Private constructors</b> stop outside classes calling <code>new ClassName()</code> (“ClassName() has private access”). Exams test this in two places:
-<ul><li><b>Utility classes</b> like <code>java.lang.Math</code>: every method is static, so creating an object makes no sense.</li>
-<li>The <b>Singleton pattern</b>: the class creates one shared object itself and hands it out through <code>public static getInstance()</code>.</li></ul>
-<div data-trace="co-enc-singleton"></div></li>
-</ol>
+}
+
+class Dog extends Animal {
+    void printId() {
+        // System.out.println(secretId);      // ❌ COMPILE ERROR: secretId has private access in Animal
+        System.out.println(getSecretId());    // ✅ LEGAL: uses inherited public getter
+    }
+
+    public static void main(String[] args) {
+        new Dog().printId();
+    }
+}
+// Output: A-99`)}
+<p class="muted">The Dog object still <b>contains</b> secretId (the getter reads it). Dog’s code just can’t name it.</p>
+
+<h4>Trap 2: private is per class, not per object</h4>
+<p>private means “visible only inside this class”, not “visible only to this object”. One BankAccount can directly use the private fields of <b>another</b> BankAccount passed into a method or a copy constructor.</p>
+<div data-trace="co-enc-transfer"></div>
+<div data-widget="quiz" data-id="c12"></div>
+
+<h4>Trap 3: an override can’t narrow access</h4>
+<p>Keep the same visibility or make it wider (protected → public). Making it stricter (public → protected or private) is a compile error.</p>
+${c(`class Parent {
+    protected void greet() {
+        System.out.println("Hello from Parent");
+    }
+
+    public void work() {
+        System.out.println("Parent working");
+    }
+}
+
+class Child extends Parent {
+    // ✅ LEGAL: Widening visibility from 'protected' to 'public'
+    @Override
+    public void greet() {
+        System.out.println("Hello from Child");
+    }
+
+    // ❌ COMPILE ERROR: Attempting to narrow visibility from 'public' to 'protected'
+    /*
+    @Override
+    protected void work() {
+        System.out.println("Child working");
+    }
+    */
+}`)}
+<div class="callout note"><b class="t">Why Java enforces this</b><code>Parent p = new Child();</code> is allowed, and anyone holding a Parent reference expects <code>p.work()</code> to be public. If Child could hide work(), that promise would break.</div>
+<div data-widget="quiz" data-id="c14"></div>
+
+<h4>Trap 4: no access modifiers on local variables</h4>
+<p>Locals live only inside their method or block. No other class could ever reach them, so public/private/protected are forbidden. The only modifier allowed on a local is <code>final</code>.</p>
+${c(`public class LocalModifierTrap {
+    private int instanceVar = 10;             // ✅ LEGAL: field at class level
+
+    public void calculate() {
+        // private int localVar = 20;         // ❌ COMPILE ERROR: illegal start of expression
+        // public String msg = "Hi";          // ❌ COMPILE ERROR: illegal start of expression
+
+        final int constantLocal = 30;         // ✅ LEGAL: 'final' is the only modifier allowed here
+        int normalLocal = 40;                 // ✅ LEGAL: no access modifier
+        System.out.println(constantLocal + normalLocal);   // 70
+    }
+}`)}
+<p class="muted"><code>static</code> on a local is an error too (see the <a href="#/learn/class-object/static">static</a> section).</p>
+
+<h4>Trap 5: private constructors (utility classes &amp; Singleton)</h4>
+<p>A private constructor stops any <b>other</b> class from calling <code>new ClassName()</code>.</p>
+<p><b>A. Utility class</b>: all methods static, no objects needed (like <code>java.lang.Math</code>).</p>
+${c(`class MathHelper {
+    // Private constructor prevents instantiation
+    private MathHelper() {}
+
+    public static int square(int n) {
+        return n * n;
+    }
+}
+
+public class TestUtility {
+    public static void main(String[] args) {
+        // MathHelper m = new MathHelper();   // ❌ COMPILE ERROR: MathHelper() has private access
+        System.out.println(MathHelper.square(6)); // ✅ LEGAL: called via class name
+    }
+}
+// Output: 36`)}
+<p><b>B. Singleton pattern</b>: only the class itself can call <code>new Database()</code>, so every caller gets the same shared object.</p>
+<div data-trace="co-enc-singleton"></div>
 <div class="callout tip"><b class="t">Marks you can collect every trimester ${PP('Summer 2024 Q1, Fall 2024 Q1')}</b>Getter: <code>public double getSalary() { return salary; }</code>. Setter: <code>public void setSalary(double salary) { this.salary = salary; }</code>. Add validation in the setter (<code>if (age &gt;= 0)</code>) and call the setter from the constructor ${PP('Summer 2025 Q3, Fall 2023 Q2(a)')}.</div>
 <div class="callout trap"><b class="t">Traps seen in the papers</b><ul>
 <li>${PP('Summer 2019 Q2(a), Spring 2025 Q4(a)')} Reading <code>s1.name</code> from another class when name is private → error. Use the getter.</li>

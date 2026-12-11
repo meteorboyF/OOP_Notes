@@ -1,0 +1,4 @@
+Printing int: 42
+Printing String: Java
+Hello from Parent (static)
+Parent Field

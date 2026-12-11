@@ -406,6 +406,274 @@ public class Main {
   });
 
   // ================================================================== quizzes
+  T('op-upcast', {
+    code: code`
+class Animal {
+    void eat() {
+        System.out.println("Animal is eating");
+    }
+
+    void makeSound() {
+        System.out.println("Generic animal sound");
+    }
+}
+
+class Dog extends Animal {
+    @Override
+    void makeSound() {
+        System.out.println("Bark!");
+    }
+
+    void fetch() {
+        System.out.println("Dog is fetching the ball");
+    }
+}
+
+class Cat extends Animal {
+    @Override
+    void makeSound() {
+        System.out.println("Meow!");
+    }
+}
+
+public class UpcastDemo {
+    // Use Case: Single method handles ANY Animal subtype!
+    static void checkup(Animal a) {
+        a.eat();          // Calls inherited method
+        a.makeSound();    // Runtime polymorphism: runs Dog's or Cat's overridden version!
+        // a.fetch();     // COMPILE ERROR: Animal reference doesn't know about fetch()
+    }
+
+    public static void main(String[] args) {
+        // 1. Explicit variable upcasting (implicit - no cast needed)
+        Animal myPet = new Dog();
+        myPet.makeSound();               // Prints "Bark!" (actual object is Dog)
+
+        // 2. Real-world use case: Heterogeneous collections/arrays
+        Animal[] shelter = { new Dog(), new Cat() };
+        for (Animal a : shelter) {
+            checkup(a);                  // Upcasts automatically when passed to checkup(Animal)
+        }
+    }
+}`,
+    expect: 'Bark!\nAnimal is eating\nBark!\nAnimal is eating\nMeow!',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Animal myPet = new Dog();', '<b>Upcast</b>: a Dog object, an Animal reference. Automatic, no <code>(Animal)</code> needed, because every Dog IS-A Animal. The object is still 100% Dog.', ['new', 'd1', 'Dog', {}], ['v', 'myPet', '@d1']),
+      S('myPet.makeSound();', 'The compiler checks that <b>Animal</b> has makeSound(). At run time the JVM follows the arrow to a Dog and runs Dog’s version.', ['p', 'Bark!']),
+      S('Animal[] shelter = { new Dog(), new Cat() };', '<b>Use case</b>: one Animal[] holds Dogs and Cats together. Each slot is an Animal reference to a different kind of object.', ['new', 'd2', 'Dog', {}], ['new', 'c', 'Cat', {}], ['arr', 'S', 'Animal', ['@d2', '@c']], ['v', 'shelter', '@S']),
+      S('for (Animal a : shelter) {', '', ['v', 'a', '@d2']),
+      S('checkup(a);', '<b>Use case</b>: one method, checkup(Animal), accepts every Animal subtype.', ['call', 'checkup(Animal a)', { a: '@d2' }]),
+      S('a.eat();', 'Dog doesn’t override eat(), so the inherited Animal version runs.', ['p', 'Animal is eating']),
+      S('a.makeSound();', 'Overridden → the object’s version: Dog.', ['p', 'Bark!']),
+      S('// a.fetch();', 'What you <b>lose</b>: through an Animal reference only Animal’s methods are visible. fetch() exists only in Dog → compile error.'),
+      S('for (Animal a : shelter) {', '', ['ret'], ['v', 'a', '@c']),
+      S('checkup(a);', 'The very same line, now with a Cat.', ['call', 'checkup(Animal a)', { a: '@c' }]),
+      S('a.eat();', '', ['p', 'Animal is eating']),
+      S('a.makeSound();', 'Same line, different object → Cat’s version.', ['p', 'Meow!'], ['ret'])
+    ]
+  });
+
+  T('op-safecast', {
+    code: code`
+class Animal {
+    void makeSound() { System.out.println("Generic animal sound"); }
+}
+class Dog extends Animal {
+    @Override
+    void makeSound() { System.out.println("Bark!"); }
+    void fetch() { System.out.println("Dog is fetching the ball"); }
+}
+class Cat extends Animal {
+    @Override
+    void makeSound() { System.out.println("Meow!"); }
+}
+
+public class SafeCastTest {
+    static void processAnimal(Animal a) {
+        a.makeSound();
+        if (a instanceof Dog) {
+            Dog d = (Dog) a;     // guaranteed safe: checked first
+            d.fetch();
+        }
+    }
+
+    public static void main(String[] args) {
+        Animal[] zoo = { new Dog(), new Cat() };
+
+        for (Animal animal : zoo) {
+            processAnimal(animal);
+            System.out.println("---");
+        }
+    }
+}`,
+    expect: 'Bark!\nDog is fetching the ball\n---\nMeow!\n---',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Animal[] zoo = { new Dog(), new Cat() };', '', ['new', 'd', 'Dog', {}], ['new', 'c', 'Cat', {}], ['arr', 'Z', 'Animal', ['@d', '@c']], ['v', 'zoo', '@Z']),
+      S('for (Animal animal : zoo) {', '', ['v', 'animal', '@d']),
+      S('processAnimal(animal);', 'Inside, the method only knows it has “some Animal”.', ['call', 'processAnimal(Animal a)', { a: '@d' }]),
+      S('a.makeSound();', '', ['p', 'Bark!']),
+      S('if (a instanceof Dog) {', '<code>instanceof</code> looks at the <b>object</b>, not the reference type. The object is a Dog → true.'),
+      S('Dog d = (Dog) a;', '<b>Downcast</b>: a new Dog-type reference to the <b>same</b> object. No object is created or changed; Dog’s methods are now unlocked.', ['v', 'd', '@d']),
+      S('d.fetch();', '', ['p', 'Dog is fetching the ball']),
+      S('System.out.println("---");', '', ['ret'], ['p', '---']),
+      S('for (Animal animal : zoo) {', '', ['v', 'animal', '@c']),
+      S('processAnimal(animal);', '', ['call', 'processAnimal(Animal a)', { a: '@c' }]),
+      S('a.makeSound();', '', ['p', 'Meow!']),
+      S('if (a instanceof Dog) {', 'A Cat is not a Dog → false, so the cast is skipped. Without this check, <code>(Dog) a</code> would compile and then throw <b>ClassCastException</b>.'),
+      S('System.out.println("---");', '', ['ret'], ['p', '---'])
+    ]
+  });
+
+  T('op-static-bind', {
+    code: code`
+class Printer {
+    // Method Overloading -> resolved by Static Binding
+    void print(int x) {
+        System.out.println("Printing int: " + x);
+    }
+
+    void print(String s) {
+        System.out.println("Printing String: " + s);
+    }
+}
+
+class Parent {
+    String role = "Parent Field";
+
+    static void staticGreet() {
+        System.out.println("Hello from Parent (static)");
+    }
+}
+
+class Child extends Parent {
+    String role = "Child Field"; // Hides Parent's 'role' (not overriding!)
+
+    static void staticGreet() {
+        System.out.println("Hello from Child (static)"); // Hides Parent's method
+    }
+}
+
+public class StaticBindingDemo {
+    public static void main(String[] args) {
+        // 1. Overloading resolved at compile time by argument type
+        Printer p = new Printer();
+        p.print(42);            // Compiler binds to print(int)
+        p.print("Java");        // Compiler binds to print(String)
+
+        // 2. Static methods & variables resolved at compile time by REFERENCE type
+        Parent ref = new Child();
+        ref.staticGreet();      // Compiler sees reference type 'Parent' -> calls Parent.staticGreet()
+        System.out.println(ref.role); // Compiler sees reference type 'Parent' -> reads "Parent Field"
+    }
+}`,
+    expect: 'Printing int: 42\nPrinting String: Java\nHello from Parent (static)\nParent Field',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Printer p = new Printer();', '', ['new', 'pr', 'Printer', {}], ['v', 'p', '@pr']),
+      S('p.print(42);', '<b>Static binding</b>: javac sees an int argument and locks in print(int) while compiling.', ['call', 'print(int x)', { this: '@pr', x: '42' }]),
+      S('System.out.println("Printing int: "', '', ['p', 'Printing int: 42']),
+      S('p.print("Java");', 'A String argument → print(String), also fixed at compile time.', ['ret'], ['call', 'print(String s)', { this: '@pr', s: '"Java"' }]),
+      S('System.out.println("Printing String: "', '', ['p', 'Printing String: Java']),
+      S('Parent ref = new Child();', 'The object is a Child and holds <b>two</b> role fields: Parent’s and Child’s.', ['ret'], ['new', 'o', 'Child', { 'Parent.role': '"Parent Field"', 'Child.role': '"Child Field"' }], ['v', 'ref', '@o']),
+      S('ref.staticGreet();', 'static methods aren’t overridden, only hidden. javac uses the <b>reference type</b> (Parent) and never looks at the object.', ['p', 'Hello from Parent (static)']),
+      S('System.out.println(ref.role);', 'Fields are statically bound too: reference type Parent → Parent’s role.', ['p', 'Parent Field'])
+    ]
+  });
+
+  T('op-dynamic-bind', {
+    code: code`
+class Shape {
+    void draw() {
+        System.out.println("Drawing a generic shape");
+    }
+}
+
+class Circle extends Shape {
+    @Override
+    void draw() {
+        System.out.println("Drawing a Circle");
+    }
+}
+
+class Square extends Shape {
+    @Override
+    void draw() {
+        System.out.println("Drawing a Square");
+    }
+}
+
+public class DynamicBindingDemo {
+    public static void main(String[] args) {
+        Shape s;                // Single reference variable of type Shape
+
+        s = new Circle();       // Actual object in heap = Circle
+        s.draw();               // JVM checks actual object -> runs Circle.draw()
+
+        s = new Square();       // Actual object in heap = Square
+        s.draw();               // JVM checks actual object -> runs Square.draw()
+    }
+}`,
+    expect: 'Drawing a Circle\nDrawing a Square',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('s = new Circle();', '', ['new', 'c', 'Circle', {}], ['v', 's', '@c']),
+      S('s.draw();', 'Compile time: “does <b>Shape</b> have draw()? Yes.” javac does not pick a body. Run time: the JVM follows s to a Circle → Circle.draw().', ['p', 'Drawing a Circle']),
+      S('s = new Square();', 'Same variable, new object. The Circle is now unreachable.', ['new', 'q', 'Square', {}], ['v', 's', '@q']),
+      S('s.draw();@2', 'The <b>same kind of line</b>, but s now points to a Square → Square.draw(). That is <b>dynamic binding</b>.', ['p', 'Drawing a Square'])
+    ]
+  });
+
+  T('op-binding-trap', {
+    code: code`
+class Vehicle {
+    int speed = 60;                         // Field -> Static binding (Reference type)
+
+    static void category() {                // static method -> Static binding (Reference type)
+        System.out.println("General Vehicle");
+    }
+
+    void start() {                          // Instance method -> Dynamic binding (Actual object)
+        System.out.println("Vehicle starting");
+    }
+}
+
+class Car extends Vehicle {
+    int speed = 120;
+
+    static void category() {
+        System.out.println("Passenger Car");
+    }
+
+    @Override
+    void start() {
+        System.out.println("Car engine roaring");
+    }
+}
+
+public class BindingExamTrap {
+    public static void main(String[] args) {
+        Vehicle v = new Car();              // Reference = Vehicle | Actual Object = Car
+
+        v.start();                          // Dynamic binding -> Car's method
+        v.category();                       // Static binding  -> Vehicle's static method
+        System.out.println(v.speed);        // Static binding  -> Vehicle's field
+    }
+}`,
+    expect: 'Car engine roaring\nGeneral Vehicle\n60',
+    steps: [
+      S('public static void main', '', ['call', 'main()']),
+      S('Vehicle v = new Car();', 'Write both types down: <b>reference = Vehicle</b>, <b>object = Car</b>. The Car holds two speed fields.', ['new', 'o', 'Car', { 'Vehicle.speed': '60', 'Car.speed': '120' }], ['v', 'v', '@o']),
+      S('v.start();', 'Overridden instance method → <b>dynamic</b> binding → the object decides: Car.', ['p', 'Car engine roaring']),
+      S('v.category();', 'static method → <b>static</b> binding → the reference type decides: Vehicle.', ['p', 'General Vehicle']),
+      S('System.out.println(v.speed);', 'Field → <b>static</b> binding → Vehicle’s speed, 60 (not 120).', ['p', '60'])
+    ]
+  });
+
+  Qz.p9 = { q: '<p><code>Animal a = null;</code> What does <code>a instanceof Dog</code> do?</p>', opts: ['true', 'false', 'NullPointerException', 'Compile error'], ans: 1, why: '<p><code>null instanceof</code> anything is always <b>false</b>, with no crash. That is why an instanceof check also protects you from null.</p>' };
+  Qz.p10 = { q: '<p><code>Dog d = (Dog) new String("hi");</code> (Dog extends Animal). What happens?</p>', opts: ['Works', 'Compile error', 'ClassCastException at run time', 'd becomes null'], ans: 1, why: '<p>String and Dog are <b>unrelated</b>: no String can ever be a Dog, so the compiler rejects it (“incompatible types”). Only casts within one hierarchy compile and wait until run time to be checked.</p>' };
+  Qz.p11 = { q: '<p>Which call uses <b>dynamic</b> binding? (<code>Vehicle v = new Car();</code>, Car overrides start() and hides the static category().)</p>', opts: ['<code>v.category()</code>', '<code>v.start()</code>', '<code>v.speed</code>', '<code>v.start(5)</code> picking between overloads start() and start(int)'], ans: 1, why: '<p>Only overridden <b>instance</b> methods are bound at run time. static methods, fields, and the choice between overloads are fixed by the compiler from the reference and argument types.</p>' };
   Qz.p1 = { q: '<p>B has <code>B()</code> and <code>B(String msg)</code>. C extends B and has <code>C(String msg) { System.out.println(msg); }</code>. Which B constructor does <code>new C("Hi")</code> run?</p>', opts: ['B(String msg), with "Hi"', 'B()', 'Neither', 'Both'], ans: 1, why: '<p>No <code>super(...)</code> written ⇒ the compiler inserts <code>super();</code>, the <b>no-arg</b> parent constructor. Arguments are never passed up by themselves ' + PP('Summer 2018 Q3(b)') + '.</p>' };
   Qz.p2 = { q: '<p>Parent has <code>void show()</code> and <code>void describe() { show(); }</code>. Child overrides only show(). What does <code>new Child().describe()</code> run?</p>', opts: ['Parent’s show(), because describe() is in Parent', 'Child’s show()', 'Compile error', 'Both'], ans: 1, why: '<p><code>show()</code> inside describe() means <code>this.show()</code>, and <code>this</code> is a Child. Overridden methods are chosen by the object, even when the call is written in the parent.</p>' };
   Qz.p3 = { q: '<p>Child declares <code>String name = "Cat";</code> while Parent has <code>String name = "Animal";</code>. With <code>Parent p = new Child();</code>, what is <code>p.name</code>?</p>', opts: ['"Cat"', '"Animal"', 'null', 'Compile error'], ans: 1, why: '<p>Fields are not overridden. The child’s field hides the parent’s, and the <b>reference type</b> picks which one you read ' + PP('Fall 2023 Q1(b)') + '.</p>' };
@@ -561,19 +829,72 @@ public String toString() {
 <p>Re-assigning references, <code>super.method()</code> inside an override, and an inherited parent method that calls an overridden one: all in one trace.</p>
 <div data-trace="op-dispatch"></div>
 <div data-widget="quiz" data-id="p2"></div>
-<h3>Casting between classes</h3><ul>
-<li><b>Upcast</b> (child → parent) is automatic and always safe: <code>Parent p = child;</code></li>
-<li><b>Downcast</b> (parent → child) needs an explicit cast: <code>Child c = (Child) p;</code>. It compiles if the types are related, but throws <code>ClassCastException</code> at run time if the object isn’t really that type.</li>
-<li>A cast between <b>unrelated</b> classes doesn’t compile at all.</li>
-<li>A cast creates no object and never changes the object. It only changes what the compiler lets you call.</li>
-<li>Check first with <code>obj instanceof Type</code> (true for the class, its subclasses, or an implemented interface), or <code>obj.getClass().getName()</code>.</li></ul>
+<h3>Upcasting &amp; downcasting</h3>
+<div class="callout note"><b class="t">The golden rule of casting</b>Casting <b>never changes the object</b> on the heap. It only changes the <b>remote control</b> (the reference variable) you hold to use that object.</div>
+<h4>1. Upcasting (child → parent)</h4>
+<p>Assigning a subclass object to a superclass reference. Every Dog IS-A Animal, so Java does it <b>automatically</b>: no cast in parentheses needed.</p>
+<div class="table-wrap"><table><tr><th>You gain (polymorphism)</th><th>You lose</th></tr>
+<tr><td>Treat different subclasses the same way: Dogs, Cats and Birds together in one <code>Animal[]</code>, or any of them passed to one method <code>feed(Animal a)</code>. Overridden methods still run the object’s own version.</td><td>Through the Animal reference you can only call methods and read fields declared in <b>Animal</b>. Child-only methods (<code>fetch()</code>) are hidden from the compiler.</td></tr></table></div>
+<div data-trace="op-upcast"></div>
+
+<h4>2. Downcasting (parent → child)</h4>
+<p>Converting a parent reference back to a child reference. Not every Animal is a Dog (it might be a Cat), so Java needs an <b>explicit</b> cast <code>(Dog)</code>: you tell the compiler “trust me, this reference really points to a Dog at run time”.</p>
+<p><b>Use case:</b> you received an object through a general parent parameter or a parent array (via upcasting), and now you need a subclass-only method such as <code>fetch()</code>.</p>
+${c(`public class DowncastDemo {
+    public static void main(String[] args) {
+        Animal a1 = new Dog();           // Upcast: actual object in memory is Dog
+        Dog d1 = (Dog) a1;               // ✅ SAFE DOWNCAST: a1 really is a Dog
+        d1.fetch();                      // Unlocked Dog-specific method!
+
+        Animal a2 = new Cat();           // Upcast: actual object in memory is Cat
+        // Dog d2 = (Dog) a2;            // 💥 COMPILES FINE, CRASHES AT RUNTIME!
+                                         // Throws: ClassCastException: Cat cannot be cast to Dog
+    }
+}
+// Output: Dog is fetching the ball`)}
+
+<h4>3. Safe downcasting with <code>instanceof</code></h4>
+<p>Before downcasting a parent reference whose object you don’t know, check the object’s real type with <code>instanceof</code>. Then the cast can never throw.</p>
+${c(`// Classic syntax (all Java versions)
+static void interact(Animal a) {
+    a.makeSound();
+
+    // Check actual runtime type before downcasting
+    if (a instanceof Dog) {
+        Dog d = (Dog) a;     // Guaranteed safe: will never throw ClassCastException
+        d.fetch();
+    } else if (a instanceof Cat) {
+        System.out.println("Cats ignore the ball.");
+    }
+}`)}
+${c(`// Pattern matching (Java 16+): check AND cast in one step
+static void interactModern(Animal a) {
+    a.makeSound();
+
+    if (a instanceof Dog d) {   // creates 'Dog d' only if the check succeeds
+        d.fetch();              // use d directly, no (Dog) a needed
+    }
+}`)}
+<p class="muted">In the exam, the classic form is the safe choice; it works on every Java version.</p>
+<div data-trace="op-safecast"></div>
+<p>One more trace, with a three-level hierarchy (Human → Student → Grad): <code>instanceof</code> is true for the class <b>and its subclasses</b>, and a cast creates no object.</p>
+<div data-trace="op-cast"></div>
 ${c(`Object object;
 Child child = new Child();
 object = child;
 Parent parent = (Parent) object;   // OK: a Child IS-A Parent
 Uncle uncle = (Uncle) object;      // ClassCastException: Child is not an Uncle`)}
-<div data-trace="op-cast"></div>
+
+<h4>4. Casting traps &amp; rules</h4>
+<div class="table-wrap"><table><tr><th>Trap / rule</th><th>Result</th><th>Example</th></tr>
+<tr><td>Unrelated classes</td><td><b>Compile error</b></td><td><code>Dog d = (Dog) new String("hi");</code> → incompatible types</td></tr>
+<tr><td>Related types, wrong object at run time</td><td><b>ClassCastException</b></td><td><code>Animal a = new Cat(); Dog d = (Dog) a;</code> compiles, then crashes</td></tr>
+<tr><td>Downcasting an object that was never a child</td><td><b>ClassCastException</b></td><td><code>Dog d = (Dog) new Animal();</code>: a plain Animal is not a Dog</td></tr>
+<tr><td><code>null instanceof</code> anything</td><td>always <b>false</b>, no crash</td><td><code>Animal a = null; if (a instanceof Dog)</code> → false</td></tr>
+<tr><td>Fields vs overridden methods after an upcast</td><td>methods = child, fields = parent</td><td><code>Parent p = new Child();</code> → <code>p.method()</code> runs Child’s override, <code>p.x</code> reads Parent’s field</td></tr></table></div>
 <div data-widget="quiz" data-id="p4"></div>
+<div data-widget="quiz" data-id="p10"></div>
+<div data-widget="quiz" data-id="p9"></div>
 <h3>Why polymorphism matters</h3>
 <p>A method like <code>static void drawShape(Shape s) { s.draw(); }</code> works for every Shape subclass, including ones added later (Square…), <b>without changing</b> drawShape. Polymorphism promotes <b>extensibility</b>: only the code that creates the new objects changes.</p>
 <div class="callout trap"><b class="t">Traps seen in the papers</b><ul>
@@ -587,9 +908,35 @@ Uncle uncle = (Uncle) object;      // ClassCastException: Child is not an Uncle`
       },
       {
         id: 'binding', title: 'Static vs dynamic binding', qlinks: 'polymorphism',
-        html: `<p>${LEC}<b>Binding</b> = connecting a method call to the method body.</p>
-<ul><li><b>Static (early) binding</b>: resolved by the compiler. Used for <code>static</code>, <code>private</code> and <code>final</code> methods (they can’t be overridden, so there’s only one choice), for overloaded methods, and for fields.</li>
-<li><b>Dynamic (late) binding</b>: resolved at run time from the object’s type. Used for overridden methods, where the compiler can’t know whether the parent’s or child’s version will be needed.</li></ul>
+        html: `<p>${LEC}<b>Binding</b> (also called dispatch) = connecting a method call like <code>obj.draw()</code> to the method body that will run. <b>When</b> Java makes that connection decides the kind: static or dynamic.</p>
+<h3>1. Is it related to polymorphism? Yes: binding is how polymorphism works</h3>
+<div class="table-wrap"><table><tr><th>Polymorphism</th><th>Binding</th><th>Resolved</th><th>Java decides by…</th></tr>
+<tr><td>Compile-time polymorphism (<b>overloading</b>)</td><td><b>Static</b> (early) binding</td><td>compile time (javac)</td><td>the <b>reference type</b> and the argument list</td></tr>
+<tr><td>Run-time polymorphism (<b>overriding</b>)</td><td><b>Dynamic</b> (late) binding</td><td>run time (JVM)</td><td>the <b>actual object</b> on the heap (<code>new Child()</code>)</td></tr></table></div>
+
+<h3>2. Static binding (early binding)</h3>
+<p>At compile time the compiler already knows for certain which method or variable to link, because nothing can replace it at run time. Java uses static binding for <b>five</b> things:</p>
+<ol><li><b>Overloaded</b> methods (same name, different parameters)</li>
+<li><code>private</code> methods (not inherited, can’t be overridden)</li>
+<li><code>static</code> methods (belong to the class; hidden, not overridden)</li>
+<li><code>final</code> methods (can’t be overridden)</li>
+<li><b>All fields</b> (fields are never overridden, only hidden)</li></ol>
+<div data-trace="op-static-bind"></div>
+
+<h3>3. Dynamic binding (late binding)</h3>
+<p>You upcast (<code>Shape s = new Circle();</code>) and call an <b>overridden instance</b> method. The compiler only checks that <b>Shape</b> has that method. At run time the JVM looks at the actual object and runs <b>its</b> version.</p>
+<div data-trace="op-dynamic-bind"></div>
+
+<h3>4. Exam “find the output” trap: both in one hierarchy</h3>
+<p>Exams mix fields, static methods and overridden methods in one hierarchy to test which use the <b>reference type</b> (static binding) and which use the <b>object type</b> (dynamic binding).</p>
+<div data-trace="op-binding-trap"></div>
+<div data-widget="quiz" data-id="p11"></div>
+<div class="table-wrap"><table><tr><th>Feature</th><th>Static binding</th><th>Dynamic binding</th></tr>
+<tr><td>Also called</td><td>early / compile-time binding</td><td>late / run-time binding</td></tr>
+<tr><td>Resolved by</td><td>compiler (javac)</td><td>JVM at run time</td></tr>
+<tr><td>Decides using</td><td><b>reference type</b> (left of <code>=</code>)</td><td><b>object type</b> (after <code>new</code>)</td></tr>
+<tr><td>Applies to</td><td>overloaded, static, private, final methods, and all fields</td><td>overridden instance methods (non-static, non-private, non-final)</td></tr>
+<tr><td>Performance</td><td>slightly faster: no run-time lookup</td><td>a tiny run-time lookup (the method table), in exchange for flexibility</td></tr></table></div>
 <div class="callout note"><b class="t">${PP('Fall 2018 Q3(b), Fall 2019 Q3(b)')} Theory answers</b>“Static vs dynamic binding”: give the definition above plus one example of each (an overloaded call; an overridden call through a parent reference). “Can a final <code>get()</code> be overridden?” No: final methods are statically bound and can’t be overridden; the child may only overload it (different parameters).</div>`
       },
       {
