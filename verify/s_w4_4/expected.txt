@@ -1,0 +1,4 @@
+Karim, salary 40000.0
+Manager Nadia, salary 70000.0, bonus 15000.0, total 85000.0
+Invalid salary -1.0
+Manager Nadia, salary 80000.0, bonus 15000.0, total 95000.0

@@ -1,0 +1,9 @@
+Vehicle constructor
+Car constructor
+ElectricCar constructor
+Tesla (2024)
+Tesla goes beep beep
+Charging 75 kWh battery
+Seats: 5
+Vehicle constructor
+Bajaj (2019)

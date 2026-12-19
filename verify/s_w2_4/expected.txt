@@ -1,0 +1,15 @@
+Enter a 3x3 matrix:
+1 2 3 
+4 5 6 
+7 8 9 
+Row 0 sum: 6
+Row 1 sum: 15
+Row 2 sum: 24
+Column 0 sum: 12
+Column 1 sum: 15
+Column 2 sum: 18
+Diagonal sum: 15
+Transpose:
+1 4 7 
+2 5 8 
+3 6 9 

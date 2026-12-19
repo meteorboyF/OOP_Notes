@@ -63,6 +63,47 @@ public class Main {
     ]
   });
 
+  T('demo-lm-factory', {
+    code: code`
+class Coffee {
+    void drink() { System.out.println("Drinking Coffee"); }
+}
+class Latte extends Coffee {
+    void drink() { System.out.println("Drinking Latte"); }
+    void addSugar() { System.out.println("Sugar added"); }
+}
+public class Main {
+    static Coffee makeCoffee(String order) {
+        if (order.equals("Latte")) return new Latte();
+        return new Coffee();
+    }
+    public static void main(String[] args) {
+        Coffee c1 = makeCoffee("Latte");
+        c1.drink();
+        Coffee c2 = makeCoffee("Tea");
+        c2.drink();
+        if (c1 instanceof Latte) ((Latte) c1).addSugar();
+        System.out.println(c2 instanceof Latte);
+    }
+}`,
+    expect: 'Drinking Latte\nDrinking Coffee\nSugar added\nfalse',
+    steps: [
+      S('Coffee c1 = makeCoffee("Latte");', 'Call the static factory. It is static, so no object is needed to call it.', ['call', 'main()'], ['call', 'makeCoffee(String order)', { order: '"Latte"' }]),
+      S('if (order.equals("Latte")) return new Latte();', '.equals compares the text → true. A Latte object is created and returned through the return type Coffee.', ['new', 'a', 'Latte', {}]),
+      S('Coffee c1 = makeCoffee("Latte");', 'A Coffee reference now points to a Latte object (parent ref → child object).', ['ret'], ['v', 'c1', '@a']),
+      S('c1.drink();', 'drink() is overridden: the OBJECT (Latte) decides which version runs.', ['p', 'Drinking Latte']),
+      S('Coffee c2 = makeCoffee("Tea");', '', ['call', 'makeCoffee(String order)', { order: '"Tea"' }]),
+      S('if (order.equals("Latte")) return new Latte();', '"Tea" is not "Latte" → skip.'),
+      S('return new Coffee();', 'A plain Coffee object.', ['new', 'b', 'Coffee', {}]),
+      S('Coffee c2 = makeCoffee("Tea");', '', ['ret'], ['v', 'c2', '@b']),
+      S('c2.drink();', 'A real Coffee object → the parent version.', ['p', 'Drinking Coffee']),
+      S('if (c1 instanceof Latte) ((Latte) c1).addSugar();', 'addSugar() exists only in Latte, and c1’s type is Coffee, so it needs a cast. instanceof checks first that the cast is safe.', ['p', 'Sugar added']),
+      S('System.out.println(c2 instanceof Latte);', 'c2 points to a plain Coffee, which is not a Latte.', ['p', 'false'])
+    ]
+  });
+  Qz.m5 = { q: '<p><code>Student s3 = new SPLStudent();</code> SPLStudent overrides <code>read()</code> and adds <code>code()</code>. Which line does <b>not</b> compile?</p>', opts: ['<code>s3.read();</code>', '<code>s3.eat();</code> (inherited)', '<code>s3.code();</code>', '<code>((SPLStudent) s3).code();</code>'], ans: 2, why: '<p>The compiler only looks at the reference type (Student), which has no code(). Cast it: <code>((SPLStudent) s3).code()</code>. And <code>s3.read()</code> runs SPLStudent’s version.</p>' };
+  Qz.m6 = { q: '<p>The order comes from Scanner: <code>String o = sc.next();</code> (user types Latte). What does <code>if (o == "Latte") return new Latte(); return null;</code> return?</p>', opts: ['A Latte', 'null, because == compares references and o is a different String object', 'A compile error', 'It depends on the JVM version'], ans: 1, why: '<p>== checks whether both are the same object. Text read at run time is a new object, so == is false. Use <code>o.equals("Latte")</code>.</p>' };
+
   Qz.m1 = { q: '<p>Person has <code>private String name;</code>. Inside <code>class Student extends Person</code>, which line compiles?</p>', opts: ['<code>return "Student: " + name;</code>', '<code>return "Student: " + super.name;</code>', '<code>return "Student: " + getName();</code>', 'None'], ans: 2, why: '<p>Private members exist inside the Student object but are not accessible in the child class code. Use the public getter.</p>' };
   Qz.m2 = { q: '<p>Parent has only <code>Person(String name, int age)</code>. Child writes <code>Student(String major) { this.major = major; }</code>. Result?</p>', opts: ['Works; name = null, age = 0', 'Compile error: constructor Person in class Person cannot be applied to given types', 'Runtime error', 'Works only if Student has a no-arg constructor'], ans: 1, why: '<p>Java inserts <code>super();</code>, but Person() doesn’t exist. Call <code>super("Unknown", 18);</code> (or any matching arguments) yourself.</p>' };
   Qz.m3 = { q: '<p>Which pair is <b>overloading</b> (not overriding)?</p>', opts: ['Parent <code>void show()</code> / Child <code>void show()</code>', 'Same class: <code>int area(int s)</code> and <code>int area(int l, int w)</code>', 'Parent <code>String getDetails()</code> / Child <code>String getDetails()</code>', 'Parent <code>double pay(double a)</code> / Child <code>double pay(double a)</code>'], ans: 1, why: '<p>Overloading = same name, <b>different parameters</b> (picked at compile time). Overriding = same signature in a child class (picked at run time by the object).</p>' };
@@ -70,7 +111,14 @@ public class Main {
 
   page('lab-mid', {
     title: '🧪 Lab Mid: topic-wise notes',
-    intro: `<p class="muted">CSE 1116 lab mid. The lab outline: Labs 1–3 (everything on the <a href="#/learn/lab-ct1">Lab CT 1 notes</a>), <b>Lab 4: inheritance &amp; method overriding</b> (Class 4 encapsulation + inheritance notes), <b>Lab 5: method overloading &amp; abstract class</b>, then Lab 6 = mid. Practise on the <a href="#/labmid">Lab Mid practice</a> page.</p>
+    intro: `<div class="callout tip"><b class="t">📅 Lab mid: 21 December 2026 · Classes 1, 2, 3, 4, 6</b><div class="table-wrap"><table><tr><th>Class</th><th>Topics</th><th>Notes</th><th>Write-a-program</th></tr>
+<tr><td>1</td><td>class &amp; object, reference, constructors, <code>this</code>, default values, GC, static, init/static blocks, final</td><td><a href="#/learn/lab-ct1">CT1 notes</a> §2–8</td><td><a href="#/labmid">W1-1…W1-4</a></td></tr>
+<tr><td>2</td><td>1D arrays, for-each, Math, 2D &amp; jagged arrays, Scanner</td><td><a href="#/learn/lab-ct1">CT1 notes</a> §9–12</td><td><a href="#/labmid">W2-1…W2-5</a></td></tr>
+<tr><td>3</td><td>arrays of objects, objects inside objects (Point/Circle), static methods on object arrays</td><td><a href="#/learn/lab-ct1">CT1 notes</a> §13 + §7 here</td><td><a href="#/labmid">W3-1…W3-4</a></td></tr>
+<tr><td>4</td><td>encapsulation (private, getters/setters, validation, private helper), inheritance, <code>super(...)</code></td><td>§1–2 here</td><td><a href="#/labmid">W4-1…W4-4</a></td></tr>
+<tr><td>6</td><td>overloading, overriding, <code>super.method()</code>, parent ref → child object, typecasting, instanceof, static factory method</td><td>§3, §4, §6, §6b here</td><td><a href="#/labmid">W6-1…W6-5</a></td></tr></table></div>
+Not on your list: <b>abstract classes</b> (§5) were not taught in Classes 1–6. Read §5 once, but don’t spend time practising them. Interfaces and exceptions (CT2) come after the mid.</div>
+<p class="muted">Practise on the <a href="#/labmid">Lab Mid practice</a> page: past papers, two mocks, write-a-program sets for every class, the instructor’s code and drills.</p>
 <div class="callout warn"><b class="t">What the lab mid looks like</b>${mid}Both Fall papers (Set A University, Set B Hospital) had the <b>same skeleton</b> (25 marks):<ol style="margin:4px 0 0">
 <li><b>Person</b> base class: private name, age; getters/setters with validation (0 &lt; age &lt; 120); <code>getDetails()</code>; a 2-argument constructor. [3]</li>
 <li><b>Two subclasses</b> (Student / Professor, or Patient / Doctor): an extra field, a constructor calling <code>super(name, age)</code>, an overriding <code>getDetails()</code>. One of them holds an <b>array of the other</b> (size 5) with <code>addX()</code> and <code>xInfo()</code>. [2 + 6]</li>
@@ -82,13 +130,12 @@ The Summer 2025 paper used private fields + constructors, inheritance with a chi
       {
         id: 'order', title: '📋 Study order',
         html: `<ol class="order-list">
-<li><span>If you haven’t yet: the <a href="#/learn/lab-ct1">Lab CT 1 notes</a> (class, static, blocks, constructors, final, arrays, Scanner). The mid includes all of it.</span></li>
-<li><span><b>Encapsulation</b> (§1) and <b>inheritance + super</b> (§2) with the visualiser. 30 min.</span></li>
-<li><span><b>Overriding vs overloading</b> (§3–4) and <b>polymorphic arrays</b> (§6). 20 min.</span></li>
-<li><span><b>Objects inside objects</b> (§7): the array-of-objects-with-counter pattern and the association class. 15 min.</span></li>
-<li><span><b>Lab Mid Set A</b> then <b>Set B</b>: type them from scratch, then compare. 60 min.</span></li>
-<li><span><b>Summer 2025 paper</b> and the <b>mock</b> under a timer. 60 min.</span></li>
-<li><span>Drills, then Problem Set 06 (closest to the mid style), 05 and 07.</span></li></ol>`
+<li><span><b>Day 1, morning:</b> revise Classes 1–3 from the <a href="#/learn/lab-ct1">Lab CT 1 notes</a> (skim what you knew for CT1). Then write <b>W1-1…W3-4</b> yourself without looking, and check each one against the solution. 2–3 h.</span></li>
+<li><span><b>Day 1, afternoon:</b> §1–2 here (encapsulation, inheritance, super) with the visualiser, then <b>W4-1…W4-4</b>. 1.5 h.</span></li>
+<li><span><b>Day 1, evening:</b> Class 6: §3, §4, §6 and §6b (the factory visualiser), the four Class 6 instructor programs, then <b>W6-1…W6-5</b>. 2 h.</span></li>
+<li><span><b>Day 2, morning:</b> <b>Lab Mid Set A</b> then <b>Set B</b>: type them from scratch on a computer, run them, then compare. 1.5 h.</span></li>
+<li><span><b>Day 2, afternoon:</b> <b>Mock 1</b> and <b>Mock 2</b> (Mock 2 uses every class, including Class 6), 75 minutes each, as if in the exam. 2.5 h.</span></li>
+<li><span><b>Day 2, evening:</b> all predict-the-output drills, then the §8 template from memory. If you have time left: Summer 2025 and a few Problem Set 06 problems.</span></li></ol>`
       },
       {
         id: 'encapsulation', title: '1. Encapsulation: private, getters, setters, private helpers',
@@ -194,7 +241,7 @@ class Course {                                              // Set A: constructo
 <div data-widget="quiz" data-id="m3"></div>`
       },
       {
-        id: 'abstract', title: '5. Abstract class',
+        id: 'abstract', title: '5. Abstract class (Lab 5 outline, not in Classes 1–6: read once)',
         html: `<p>${lab('Lab 5')}A class marked <code>abstract</code> can’t be instantiated; it exists to be extended. An <b>abstract method</b> has no body, and every concrete child must implement it.</p>
 ${c(`abstract class Shape {
     String name;
@@ -231,6 +278,34 @@ for (Person p : people) {
 <ul><li>The <b>reference type</b> (Person) decides what you may call; the <b>object type</b> decides which override runs.</li>
 <li>Calling a method that exists only in the child through a Person reference is a compile error, so cast it.</li></ul>
 <div data-widget="quiz" data-id="m4"></div>`
+      },
+      {
+        id: 'class6', title: '6b. Class 6: parent reference → child object, typecasting, factory method',
+        html: `<p>${lab('Lab class 6')}Class 6 code in one table (from Code3: <code>Student</code> / <code>SPLStudent</code>, which overrides <code>read()</code> and adds <code>code()</code>):</p>
+<div class="table-wrap"><table><tr><th>Declaration</th><th><code>eat()</code> (parent only)</th><th><code>read()</code> (overridden)</th><th><code>code()</code> (child only)</th></tr>
+<tr><td><code>Student s1 = new Student();</code></td><td>parent</td><td>parent</td><td>✘ compile error</td></tr>
+<tr><td><code>SPLStudent s2 = new SPLStudent();</code></td><td>parent (inherited)</td><td><b>child</b></td><td>child</td></tr>
+<tr><td><code>Student s3 = new SPLStudent();</code></td><td>parent (inherited)</td><td><b>child</b> (the object decides)</td><td>✘ compile error; <code>((SPLStudent) s3).code()</code> ✔</td></tr>
+<tr><td><code>SPLStudent s4 = new Student();</code></td><td colspan="3">✘ compile error: a Student is not an SPLStudent</td></tr></table></div>
+<p><b>Rule:</b> the <b>reference type</b> decides what you are <i>allowed</i> to call (compile time); the <b>object type</b> decides which overridden version <i>runs</i> (run time).</p>
+<h3>Typecasting</h3>
+<ul><li><b>Upcasting</b> (child → parent) is automatic: <code>Student s3 = new SPLStudent();</code>.</li>
+<li><b>Downcasting</b> (parent → child) needs a cast: <code>((SPLStudent) s3).code();</code>. It works only if the object really is that child, otherwise there’s a <b>ClassCastException</b> at run time. Guard with <code>if (s instanceof SPLStudent)</code>.</li>
+<li>Mind the brackets: <code>(SPLStudent) s3.code()</code> casts the <i>result</i> of code(). Write <code>((SPLStudent) s3).code()</code>.</li></ul>
+<h3>Static factory method (Code4, NorthEnd coffee)</h3>
+${c(`class NorthEnd {
+    static Coffee makeCoffee(String order) {        // return type = PARENT
+        if (order.equals("Latte")) return new Latte();
+        if (order.equals("Mocha")) return new Mocha();
+        return null;                                // unknown order
+    }
+}
+Coffee c1 = NorthEnd.makeCoffee("Latte");          // called with the class name: static
+if (c1 != null) c1.drink();                         // "Drinking Latte" (dynamic binding)`)}
+<div class="callout trap"><b class="t">== on Strings</b>The instructor’s Code4 uses <code>order == "Latte"</code>. It works there only because both sides are literals (the same pooled object). With text from Scanner it is <b>false</b> and the factory returns null → NullPointerException on <code>drink()</code>. Always use <code>.equals()</code>.</div>
+<div data-trace="demo-lm-factory"></div>
+<div data-widget="quiz" data-id="m5"></div><div data-widget="quiz" data-id="m6"></div>
+<p>Also from Class 6: <b>overloading in a parent is inherited</b>. Dog overrides only <code>makeSound()</code>, so <code>d1.makeSound("Woof")</code> runs the parent’s String version (Code2). And <code>super.Print()</code> inside Cat’s Print() runs the parent’s version first, then Cat adds the breed.</p>`
       },
       {
         id: 'composition', title: '7. Objects inside objects: arrays with a counter, association classes',

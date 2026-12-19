@@ -1,0 +1,6 @@
+c1 area: 78.54
+c1 contains (3, 4)? true
+c1 contains (4, 4)? false
+c1 overlaps c2? false
+c1 center (6.0, 0.0), c3 center (6.0, 0.0)
+c1 overlaps c2 now? true

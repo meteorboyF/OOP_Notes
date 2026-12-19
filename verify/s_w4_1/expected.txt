@@ -1,0 +1,4 @@
+Invalid deposit: -200.0
+Insufficient balance for 10000.0
+Holder name cannot be empty
+UIU-1001 Rafi: 4000.0

@@ -1,0 +1,5 @@
+null | null | 0 pages | 0.0 Tk | available: false
+Himu | Humayun Ahmed | 120 pages | 250.0 Tk | available: true
+Himu | Humayun Ahmed | 120 pages | 225.0 Tk | available: true
+Himu Rimande | Humayun Ahmed | 120 pages | 225.0 Tk | available: true
+true

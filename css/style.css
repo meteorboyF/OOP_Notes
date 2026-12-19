@@ -174,7 +174,7 @@ pre.out::before { content: "OUTPUT"; display: block; font-size: 10px; letter-spa
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 16px; }
 .chip { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 99px; padding: 4px 12px; font-size: .84rem; cursor: pointer; }
 .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-.qlist { display: grid; gap: 10px; }
+.qlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .qitem { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; text-decoration: none; color: var(--text); }
 .qitem:hover { border-color: var(--accent); }
 .qitem .ttl { font-weight: 600; }

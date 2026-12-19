@@ -1,0 +1,11 @@
+main starts
+static block: Lamp class loaded
+init block: making lamp 1
+Lamp() constructor: white
+init block: making lamp 2
+Lamp(String) constructor: blue
+init block: making lamp 3
+Lamp(String) constructor: red
+Objects created: 3
+Eligible for GC: 2 (white and red)
+a and b both point to the blue lamp

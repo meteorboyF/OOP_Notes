@@ -1,0 +1,6 @@
+[init] Base 1
+[init] Base 2
+Child 2
+[init] Base 3
+Child 3
+3 3

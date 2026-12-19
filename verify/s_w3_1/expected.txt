@@ -1,0 +1,5 @@
+101 Ayan average 84.33
+102 Bristy average 91.67
+103 Chayan average 71.67
+Topper: Bristy (102)
+Class average: 82.56

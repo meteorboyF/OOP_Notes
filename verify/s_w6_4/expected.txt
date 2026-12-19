@@ -1,0 +1,7 @@
+Baking Pepperoni: extra spicy
+Baking Veggie: capsicum, onion, olives
+Sorry, no Hawaiian today
+Baking Margherita: tomato + mozzarella
+Total bill: 1620.0
+typed == "Veggie": false
+typed.equals("Veggie"): true

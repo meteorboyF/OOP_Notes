@@ -1,0 +1,6 @@
+How many numbers? Enter 6 numbers: 
+Numbers: 12 7 25 -3 8 14
+Sum: 63
+Average: 10.50
+Max: 25, Min: -3
+Even numbers: 3

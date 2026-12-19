@@ -1,0 +1,7 @@
+Animal makes sound
+Dog makes barking sound
+Animal makes Woooofffff
+Cat makes sound meowwwwww
+Animal makes Purrrrrrr
+Name: Tom
+Breed: Persian

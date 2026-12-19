@@ -1,0 +1,6 @@
+Total visitors: 0
+Visitor #1: Ayan
+Visitor #2: Bristy
+Visitor #3: Chayan
+Total visitors: 3
+100 100 100

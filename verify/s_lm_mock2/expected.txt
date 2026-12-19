@@ -1,0 +1,13 @@
+Not on the menu: Pizza
+Order full, cannot add Coke
+Invalid price -50.0 for Cheese Burger
+Bill for Rafi:
+  #1 Cheese Burger: 290.0 Tk (cheese)
+  #2 Coke 1L: 90.0 Tk
+  #3 Coke: 60.0 Tk
+  #3 Coke: 60.0 Tk
+  Total: 500.0 Tk
+Chilling Coke 1L
+Chilling Coke
+Chilling Coke
+Food items created: 3

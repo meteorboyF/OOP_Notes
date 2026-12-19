@@ -1,0 +1,12 @@
+Student eats food
+Student reads study material
+********************************
+Student eats food
+Student reads C Programming
+Coding in Codeblocks
+********************************
+Student eats food
+Student reads C Programming
+********************************
+Typecasting
+Coding in Codeblocks

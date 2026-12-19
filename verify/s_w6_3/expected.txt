@@ -1,0 +1,15 @@
+Student reads study material
+Student eats food
+SPL student reads C Programming
+Coding in Codeblocks
+Student eats food
+SPL student reads C Programming
+Coding in Codeblocks
+--- Student[] ---
+Student reads study material
+SPL student reads C Programming
+Coding in Codeblocks
+Thesis student reads research papers
+Running experiments
+true
+false

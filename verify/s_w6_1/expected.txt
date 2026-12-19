@@ -1,0 +1,10 @@
+Anonymous, Fardin
+Square: 16
+Rectangle: 24
+Circle: 12.57
+Triangle: 6.0
+[int,int] 5
+[double,double] 6.0
+[int,int,int] 6
+[double,double] 7.5
+[int,int] 66

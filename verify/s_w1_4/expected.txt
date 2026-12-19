@@ -1,0 +1,4 @@
+#1 Rice 5kg: 450.00 (with VAT 517.50)
+#2 Oil 1L: 190.00 (with VAT 218.50)
+#2 Oil 1L: 200.00 (with VAT 230.00)
+Discount: 5%

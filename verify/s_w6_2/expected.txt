@@ -1,0 +1,12 @@
+Sending notification to all@uiu.ac.bd
+To: all@uiu.ac.bd
+Message: Lab mid on Sunday
+---
+Emailing rafi@uiu.ac.bd via SMTP
+To: rafi@uiu.ac.bd
+Message: Room 504, 8:30
+Subject: Lab Mid
+---
+Texting 01711-000000 (18 chars)
+To: 01711-000000
+Message: Bring your ID card

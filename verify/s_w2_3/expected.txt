@@ -1,0 +1,8 @@
+Distance: 5.0
+Area: 19.634954084936208
+Area rounded: 19.63
+abs(-12) = 12
+max(3, 8) = 8, min(3, 8) = 3
+round(7.5) = 8, ceil(7.5) = 8.0, floor(7.5) = 7.0
+round(-7.5) = -7, ceil(-7.5) = -7.0, floor(-7.5) = -8.0
+Dice in 1..6: true
