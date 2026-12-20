@@ -25,9 +25,9 @@ const outFile = path.join(root, 'js/data/jm-outputs.js');
 const old = Object.assign({}, OOP.JM_OUT || {});
 const norm = s => (s || '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/^\n+/, '').replace(/\s+$/, '');
 
-// javac wording differs between JDK versions (CI uses 21), so compile-error snippets are compared
-// by which lines fail, not by the message text.
-const ceLines = s => (s || '').split('\n').map(l => (l.match(/^Line (\d+):/) || [])[1]).filter(Boolean).join(',');
+// javac wording, and even the number of follow-on errors, differs between JDK builds, so
+// compile-error snippets are compared by the line of the FIRST error only.
+const ceLines = s => ((s || '').match(/^Line (\d+):/m) || [])[1] || '';
 function mainClass(src) {
   const m = src.indexOf('static void main');
   if (m < 0) return null;
