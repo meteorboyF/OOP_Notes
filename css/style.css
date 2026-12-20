@@ -304,6 +304,8 @@ details.fullrun { margin: 14px 0; border: 1px solid var(--border); border-radius
 details.fullrun summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent-text); }
 pre.out.sin { background: #1b2233; color: #ffe8a3; }
 pre.out.sin::before { content: "INPUT"; }
+pre.out.diagram { color: #cfd6ea; }
+pre.out.diagram::before { content: "DIAGRAM"; }
 details.pitem { padding: 0; }
 details.pitem > summary { list-style: none; cursor: pointer; border-radius: var(--radius); }
 details.pitem > summary::-webkit-details-marker { display: none; }
