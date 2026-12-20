@@ -315,3 +315,34 @@ details.pitem .pbody { padding: 4px 18px 16px; }
 details.pitem .pbody > .prose:first-child { margin-top: 10px; }
 details.pitem .pfoot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 details.pitem .pbody h2.qx-h { font-size: 1.1rem; margin: 22px 0 6px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* ---------- Java Mastery ---------- */
+.badge.jm-p0 { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.badge.jm-p1 { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.badge.jm-p2 { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.badge.jm-done { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.jm-mods { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.jm-mod { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; text-decoration: none; color: inherit; }
+a.jm-mod:hover { border-color: var(--accent); }
+.jm-mod.soon { opacity: .62; }
+.jm-mod .jm-n { font-weight: 800; font-size: 1.15rem; color: var(--accent-text); text-align: center; }
+.jm-mod .ttl { font-weight: 650; }
+.jm-mod .sub { color: var(--muted); font-size: .85rem; }
+@media (max-width: 640px) { .jm-mod { grid-template-columns: 30px minmax(0, 1fr); } .jm-mod .badges { grid-column: 2; } }
+.jm-cycle li { margin: 4px 0; }
+.jm-traps { display: grid; gap: 6px; }
+.jm-trap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); cursor: pointer; font-size: .93rem; }
+.jm-trap a, .jm-trap .muted { font-size: .8rem; white-space: nowrap; }
+.jm-trap:has(input:checked) { border-color: var(--good); background: var(--good-soft); }
+.jm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+.jm-head .jm-nav { margin-left: auto; display: flex; gap: 6px; }
+.jm-cap { margin: 10px 0 4px; font-size: .85rem; color: var(--muted); }
+.jm-drill { margin: 14px 0 18px; }
+details.jm-ans, details.jm-iq, details.jm-hint { border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; margin: 8px 0; background: var(--panel); }
+details.jm-ans > summary, details.jm-iq > summary, details.jm-hint > summary { cursor: pointer; font-weight: 600; color: var(--accent-text); }
+details.jm-iq > summary { color: var(--text); }
+details.jm-ans[open], details.jm-iq[open] { border-color: var(--accent); }
+details.jm-iq[open] > summary, details.jm-ans[open] > summary { margin-bottom: 8px; }
+.jm-follow { margin-bottom: 2px; }
+.jm-prob { margin: 8px 0; }
+.prose .jm-probs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

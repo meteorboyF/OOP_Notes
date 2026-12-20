@@ -102,6 +102,7 @@
       '<div class="stat"><b>' + nt + '</b><span>interactive visualisers</span></div>' +
       '<div class="stat"><b>24</b><span>papers analysed</span></div></div></div>' +
       '<div class="callout tip" style="margin-top:16px"><b class="t">🧪 Lab (CSE 1116)</b><b>Lab Mid:</b> <a href="#/learn/lab-mid">Lab Mid notes</a> (21 Dec, Classes 1–4 + 6: syllabus map, 2-day plan, Class 6 polymorphism/casting/factory), then <a href="#/labmid">Lab Mid practice</a> (write-a-program sets for every class, Set A, Set B, Summer 2025, two mocks, drills, Problem Sets 05–07).<br><b>Lab CT 1:</b> <a href="#/learn/lab-ct1">notes</a> and <a href="#/lab">practice</a> (past CT1 papers, mock CTs, Problem Sets 01–04).</div>' +
+      '<div class="callout note"><b class="t">☕ Java Mastery (beyond the course)</b><a href="#/mastery">The Java Mastery roadmap</a>: 28 modules from how the JVM runs your code to HashMap internals, concurrency and GC, each with internals, traps, interview questions and verified drills.</div>' +
       '<h2>Start here</h2><div class="grid cols-3">' +
       tile('#/learn/java-basics', '☕ Java basics', 'Lectures 1–2: JVM & bytecode, data types, casting, naming rules, loops, break/continue.') +
       tile('#/learn/class-object', '📦 Class & Object', 'Lecture 3: constructors, this(), static, init order, scope, references, GC, packages, recursion, varargs.') +
@@ -327,12 +328,13 @@
     setTimeout(() => {
       app.querySelectorAll('[data-trace]').forEach(el => OOP.Tracer.mount(el, OOP.traces[el.dataset.trace]));
       app.querySelectorAll('[data-widget]').forEach(el => OOP.Widgets.mount(el));
+      if (OOP.JM) OOP.JM.wireModule(app);
       app.querySelectorAll('[data-qlinks]').forEach(el => {
         const qs = sortQs(OOP.questions.filter(q => q.sub.includes(el.dataset.qlinks)));
         el.innerHTML = qs.length ? '<p style="margin-bottom:6px"><b>Practise this in past papers:</b></p><div class="related">' + qs.map(q => '<a class="btn small" href="#/q/' + q.id + '">' + q.paper + ' Q' + esc(q.qno) + ' · ' + esc(q.title) + '</a>').join('') + '</div>' : '';
       });
     });
-    return '<div class="page wide"><div class="learn-wrap"><article class="prose"><h1>' + pg.title + '</h1>' + pg.intro +
+    return '<div class="page wide"><div class="learn-wrap"><article class="prose">' + (/^jm-/.test(id) && OOP.JM ? OOP.JM.header(id) : '') + '<h1>' + pg.title + '</h1>' + pg.intro +
       pg.sections.map(s => '<h2 id="' + s.id + '">' + s.title + '</h2>' + s.html + (s.qlinks ? '<div data-qlinks="' + s.qlinks + '"></div>' : '')).join('') +
       '</article><nav class="toc"><b>On this page</b>' + pg.sections.map(s => '<a href="#/learn/' + id + '/' + s.id + '">' + s.title.replace(/<[^>]+>/g, '') + '</a>').join('') + '</nav></div></div>';
   }
@@ -370,7 +372,7 @@
     const parts = path.split('/').filter(Boolean);
     let html, nav = parts.slice(0, 2).join('/') || 'home', anchor = null;
     if (!parts.length) { html = home(); nav = 'home'; }
-    else if (parts[0] === 'learn') { html = learnPage(parts[1]); anchor = parts[2]; }
+    else if (parts[0] === 'learn') { html = learnPage(parts[1]); anchor = parts[2]; if (/^jm-/.test(parts[1] || '')) nav = 'mastery'; }
     else if (parts[0] === 'questions') html = questionsPage(TOPIC_NAME[parts[1]] ? parts[1] : 'class');
     else if (parts[0] === 'q') { html = questionPage(parts[1]); const q = qById(parts[1]); nav = q ? 'questions/' + q.topic : ''; }
     else if (parts[0] === 'papers') { html = papersPage(); setTimeout(() => wireQExpand(app)); }
@@ -379,6 +381,7 @@
     else if (parts[0] === 'labmid') { html = labMidPage(); setTimeout(wireExpand); }
     else if (parts[0] === 'p') { html = practiceDetail(parts[1]); const pp = OOP.practice.find(x => x.id === parts[1]); nav = pp && pp.level.startsWith('lab-') ? 'lab' : pp && pp.level.startsWith('lm-') ? 'labmid' : 'practice'; }
     else if (parts[0] === 'cheatsheet') html = cheatsheet();
+    else if (parts[0] === 'mastery') { html = OOP.JM.roadmapPage(); setTimeout(() => OOP.JM.wireRoadmap(app)); }
     else if (parts[0] === 'search') html = searchPage(decodeURIComponent((qs || '').replace(/^q=/, '')));
     else html = notFound();
     app.innerHTML = html;
