@@ -31,6 +31,8 @@ const ceLines = s => (s || '').split('\n').map(l => (l.match(/^Line (\d+):/) || 
 function mainClass(src) {
   const m = src.indexOf('static void main');
   if (m < 0) return null;
+  const pub = src.match(/^public\s+(?:final\s+)?(?:class|record|enum|interface)\s+(\w+)/m);
+  if (pub) return pub[1];
   let cls = null, r;
   const re = /\b(?:class|interface|record|enum)\s+(\w+)/g;
   while ((r = re.exec(src)) && r.index < m) cls = r[1];
