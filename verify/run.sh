@@ -2,23 +2,26 @@
 # Compiles and runs every verification program in verify/q*/ and writes what Java printed
 # to <dir>/expected.txt. If <dir>/input.txt exists it is fed to stdin (for Scanner programs).
 # check-traces.js then compares those files with the answers shown on the site.
-cd "$(dirname "$0")"
-here=$(pwd)
-out=${TMPDIR:-/tmp}/oopv
+# One JVM compiles everything (CompileAll.java), then the programs run several at a time (JOBS=n).
+cd "$(dirname "$0")" || exit 1
+export here=$(pwd) out=$(mktemp -d)       # a fresh folder, so no old classes can be picked up
+trap 'rm -rf "${out:?}"' EXIT
 status=0
-for d in q*/ p_*/ r*/ s_*/ demo_*/; do
-  [ -d "$d" ] || continue
-  d=${d%/}
+cores=$(nproc 2>/dev/null || echo 2)
+jobs=${JOBS:-$(( cores > 4 ? cores - 2 : cores ))}
+dirs=()
+for d in q*/ p_*/ r*/ s_*/ demo_*/; do [ -d "$d" ] && dirs+=("${d%/}"); done
+java -Djava.util.concurrent.ForkJoinPool.common.parallelism="$jobs" CompileAll.java "$out" "${dirs[@]}" || status=1
+one() {
+  local d=$1 main input=/dev/null
   main=$(grep -l "static void main" "$d"/*.java | head -1)
-  cls=$(basename "$main" .java)
-  rm -rf "$out/$d"; mkdir -p "$out/$d"
-  input=/dev/null
+  main=$(basename "$main" .java)
+  [ -f "$out/$d/$main.class" ] || return 0        # did not compile: already reported
   [ -f "$here/$d/input.txt" ] && input="$here/$d/input.txt"
-  if javac -d "$out/$d" "$d"/*.java 2>"$out/$d.err"; then
-    (cd "$out/$d" && timeout 5 java "$cls" < "$input") > "$d/expected.txt" 2>&1
-  else
-    echo "COMPILE ERROR in $d"; cat "$out/$d.err"; status=1
-  fi
-done
+  (cd "$out/$d" && timeout 20 java -XX:TieredStopAtLevel=1 "$main" < "$input") > "$d/expected.txt" 2>&1
+  return 0
+}
+export -f one
+printf '%s\0' "${dirs[@]}" | xargs -0 -P "$jobs" -I{} bash -c 'one "$1"' _ {}
 echo done
 exit $status

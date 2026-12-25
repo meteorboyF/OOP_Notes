@@ -1,0 +1,5 @@
+Area: 78.54
+Area: 50.0
+Area: 64.0
+Perimeter: 32.0
+Drawing Square

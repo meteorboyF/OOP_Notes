@@ -2188,11 +2188,11 @@ public class B {
     }
 }`,
       output: '10',
-      html: `<table><tr><th>Modifier on x</th><th>Same class</th><th>Same package</th><th>Subclass in another package</th><th>Any other package</th></tr>
+      html: `<div class="table-wrap"><table><tr><th>Modifier on x</th><th>Same class</th><th>Same package</th><th>Subclass in another package</th><th>Any other package</th></tr>
 <tr><td><code>private</code></td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
 <tr><td>(default, none)</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
 <tr><td><code>protected</code></td><td>✔</td><td>✔</td><td>✔ (through inheritance)</td><td>✘</td></tr>
-<tr><td><code>public</code></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr></table>
+<tr><td><code>public</code></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr></table></div>
 <p>B is <b>not</b> a subclass of A, so <code>protected</code> isn’t enough: x must be <b>public</b>. Class A must also be <b>public</b>, otherwise <code>import pack1.A</code> fails with “A is not public in pack1; cannot be accessed from outside package”.</p>`
     },
     traps: ['Default (no modifier) = package-private: visible only inside pack1.', 'If B were declared <code>class B extends A</code>, protected would also work through inheritance.'],

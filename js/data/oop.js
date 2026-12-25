@@ -941,7 +941,8 @@ Uncle uncle = (Uncle) object;      // ClassCastException: Child is not an Uncle`
       },
       {
         id: 'abstract', title: 'Abstract classes', qlinks: 'abstract',
-        html: `<p>${PS}An <b>abstract class</b> is a class that is incomplete on purpose. It can’t be instantiated; it exists to be extended.</p>
+        html: `<div class="callout tip"><b class="t">Full section</b>This is the short version. The <a href="#/learn/abstract-interface/abstract">Abstract Class &amp; Interface section</a> has the complete notes, all past questions and practice.</div>
+<p>${PS}An <b>abstract class</b> is a class that is incomplete on purpose. It can’t be instantiated; it exists to be extended.</p>
 ${c(`abstract class Shape {
     String name;                              // fields ✅
     Shape(String name) { this.name = name; }  // constructors ✅ (run via super)
@@ -975,7 +976,8 @@ class Circle extends Shape {
       },
       {
         id: 'interface', title: 'Interfaces', qlinks: 'interface',
-        html: `<p>${PS}An <b>interface</b> is a pure contract: a list of methods a class promises to provide.</p>
+        html: `<div class="callout tip"><b class="t">Full section</b>This is the short version. The <a href="#/learn/abstract-interface/interface">Abstract Class &amp; Interface section</a> has the complete notes, all past questions and practice.</div>
+<p>${PS}An <b>interface</b> is a pure contract: a list of methods a class promises to provide.</p>
 ${c(`interface Playable {
     int MAX_VOLUME = 10;              // implicitly public static final (a constant)
     void play();                      // implicitly public abstract

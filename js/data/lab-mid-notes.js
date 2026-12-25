@@ -257,7 +257,7 @@ class Circle extends Shape {
 // Shape s = new Shape("x");   // ERROR: Shape is abstract
 Shape s = new Circle(2);       // OK: a reference of an abstract type
 s.printArea();`)}
-<p>Full notes and rules: <a href="#/learn/oop/abstract">Theory → Abstract classes</a>. Practice: Problem Set 07.</p>`
+<p>Full notes and rules: <a href="#/learn/oop/abstract">Theory → Abstract classes</a>. Practice: <a href="#/practice-abstract">Problem Set 07</a>.</p>`
       },
       {
         id: 'polymorphism', title: '6. Polymorphic arrays (“print details polymorphically”)',

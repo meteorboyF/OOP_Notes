@@ -1,0 +1,6 @@
+Triangle area: 25
+Rectangle area: 30
+Rectangle
+Triangle
+Same area
+Same area

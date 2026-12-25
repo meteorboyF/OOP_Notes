@@ -1,4 +1,4 @@
-// Java Mastery: compiles and runs every snippet registered through OOP.JM (run / predict / prob)
+// Java Mastery and CT/final notes: compiles and runs every snippet registered through OOP.JM (run / predict / prob)
 // with real Java (--release 21) and checks the site shows exactly what Java printed.
 //   node verify/jm.js            check js/data/jm-outputs.js matches real Java (CI)
 //   node verify/jm.js --update   rewrite js/data/jm-outputs.js from real Java
@@ -15,7 +15,7 @@ const ctx = { console, CSS: { escape: s => s }, requestAnimationFrame() {} };
 ctx.window = ctx;
 vm.createContext(ctx);
 const scripts = Array.from(fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="(js\/[^"]+)"/g), m => m[1])
-  .filter(f => /^js\/(core|tracer|widgets|jm)\.js$/.test(f) || /^js\/data\/jm-/.test(f));
+  .filter(f => /^js\/(core|tracer|widgets|jm)\.js$/.test(f) || /^js\/data\/(jm-|fin-abstract\.js)/.test(f));
 for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const OOP = ctx.OOP;
 const update = process.argv.includes('--update');
@@ -56,7 +56,7 @@ async function runOne(s) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jm-'));
   const src = s.code.replace(/^\n/, '');
   fs.writeFileSync(path.join(dir, cls + '.java'), src);
-  const c = await sh('javac', ['--release', '21', '-Xlint:none', '-nowarn', '-d', dir, path.join(dir, cls + '.java')], { cwd: dir });
+  const c = await sh('javac', ['-J-XX:TieredStopAtLevel=1', '--release', '21', '-Xlint:none', '-nowarn', '-d', dir, path.join(dir, cls + '.java')], { cwd: dir });
   if (s.ce) {
     if (c.code === 0) return { err: 'expected a compile error, but it compiled' };
     const errs = c.out.split('\n').filter(l => /: error: /.test(l)).map(l => l.replace(/^.*?(\w+\.java):(\d+): error: /, 'Line $2: error: '));

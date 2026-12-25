@@ -4,9 +4,15 @@
   const app = document.getElementById('app');
   const TYPE_LABEL = { output: 'Write the output', code: 'Write code', fix: 'Find & fix errors', theory: 'Short answer' };
   const paperOrder = Object.keys(PAPERS);
-  const TOPIC_NAME = { class: 'Class & Object', array: 'Arrays', oop: 'Inheritance & Polymorphism' };
+  const TOPIC_NAME = { class: 'Class & Object', array: 'Arrays', oop: 'Inheritance & Polymorphism', abstract: 'Abstract Class & Interface' };
+  const isFinal = q => q.paper[0] === 'F';
+  const midPapers = paperOrder.filter(p => p[0] !== 'F');
+  const finalPapers = paperOrder.filter(p => p[0] === 'F' && OOP.questions.some(q => q.paper === p));
+  // Practice sets that live in the Abstract Class & Interface section.
+  const ABS_LEVELS = [['abstract', '🧩 Abstract class', 'Course practice set: abstract methods, abstract constructors, concrete + abstract mix.'], ['interface', '🔌 Interface', 'Course practice set: implements, default & static methods, multiple interfaces.'], ['lm-ps7', '📙 Problem Set 07', 'Lab problem set: abstract classes and interfaces together.']];
+  const inAbs = p => ABS_LEVELS.some(l => l[0] === p.level);
   const LEVEL_NAME = { class: 'Class & Object', basic: 'basic', medium: 'medium', hard: 'hard', inheritance: 'Inheritance', polymorphism: 'Polymorphism', abstract: 'Abstract class', interface: 'Interface', 'lab-class': 'Lab class code', 'lab-ct': 'CT papers & mocks', 'lab-quick': 'Predict the output', 'lab-ps1': 'Problem Set 01', 'lab-ps2': 'Problem Set 02', 'lab-ps3': 'Problem Set 03', 'lab-ps4': 'Problem Set 04', 'lm-class': 'Lab class 4 & 6 code', 'lm-t1': 'Class 1 programs', 'lm-t2': 'Class 2 programs', 'lm-t3': 'Class 3 programs', 'lm-t4': 'Class 4 programs', 'lm-t6': 'Class 6 programs', 'lm-paper': 'Lab mid papers & mocks', 'lm-quick': 'Predict the output', 'lm-ps5': 'Problem Set 05', 'lm-ps6': 'Problem Set 06', 'lm-ps7': 'Problem Set 07' };
-  const LABMID_LEVELS = [['lm-paper', '📝 Past Lab Mid papers + mock', 'Set A (University), Set B (Hospital), Summer 2025 (Student Management) solved, plus a mock in the same format.'], ['lm-t1', '✍️ Write a program: Class 1', 'Class, object, constructors, this, default values, static, blocks, final, GC.'], ['lm-t2', '✍️ Write a program: Class 2', '1D arrays, array algorithms, Math, 2D and jagged arrays, Scanner.'], ['lm-t3', '✍️ Write a program: Class 3', 'Arrays of objects, objects inside objects, passing/returning objects, a class holding an object array.'], ['lm-t4', '✍️ Write a program: Class 4', 'Encapsulation (private, validated setters, private helpers), inheritance and super(...).'], ['lm-t6', '✍️ Write a program: Class 6', 'Overloading, overriding + super.method(), parent ref → child object, casting, instanceof, factory method.'], ['lm-class', '🧑‍🏫 Code from Lab Classes 4 and 6', 'Every program the instructor wrote in Class 4 and Class 6, with its real output.'], ['lm-quick', '⚡ Predict the output', 'Constructor order, overriding vs overloading, polymorphic arrays, casting.'], ['lm-ps5', '📗 Problem Set 05: Shape2D hierarchy', 'Rectangle, Circle, Triangle, Shape3D, Sphere, Cuboid reusing the parent’s methods.'], ['lm-ps6', '📘 Problem Set 06: OOP principles scenarios', '20 problems: encapsulation, inheritance, overriding, overloading, polymorphic arrays.'], ['lm-ps7', '📙 Problem Set 07: Abstract classes & interfaces', '10 problems.']];
+  const LABMID_LEVELS = [['lm-paper', '📝 Past Lab Mid papers + mock', 'Set A (University), Set B (Hospital), Summer 2025 (Student Management) solved, plus a mock in the same format.'], ['lm-t1', '✍️ Write a program: Class 1', 'Class, object, constructors, this, default values, static, blocks, final, GC.'], ['lm-t2', '✍️ Write a program: Class 2', '1D arrays, array algorithms, Math, 2D and jagged arrays, Scanner.'], ['lm-t3', '✍️ Write a program: Class 3', 'Arrays of objects, objects inside objects, passing/returning objects, a class holding an object array.'], ['lm-t4', '✍️ Write a program: Class 4', 'Encapsulation (private, validated setters, private helpers), inheritance and super(...).'], ['lm-t6', '✍️ Write a program: Class 6', 'Overloading, overriding + super.method(), parent ref → child object, casting, instanceof, factory method.'], ['lm-class', '🧑‍🏫 Code from Lab Classes 4 and 6', 'Every program the instructor wrote in Class 4 and Class 6, with its real output.'], ['lm-quick', '⚡ Predict the output', 'Constructor order, overriding vs overloading, polymorphic arrays, casting.'], ['lm-ps5', '📗 Problem Set 05: Shape2D hierarchy', 'Rectangle, Circle, Triangle, Shape3D, Sphere, Cuboid reusing the parent’s methods.'], ['lm-ps6', '📘 Problem Set 06: OOP principles scenarios', '20 problems: encapsulation, inheritance, overriding, overloading, polymorphic arrays.']];
   const LAB_LEVELS = [['lab-class', '🧑‍🏫 Code from Lab Classes 1–3', 'Every program your instructor wrote in class, with its real output.'], ['lab-ct', '📝 Past CT1 papers + mock CTs', 'Set A and Set B solved, then mock CTs in the same format. Do these under time.'], ['lab-quick', '⚡ Predict the output', 'Short tracing drills on static, blocks, constructors, references, arrays and Scanner.'], ['lab-ps1', '📗 Problem Set 01: Beginner', 'One concept per problem: class, static, final, blocks, constructors, arrays, Scanner, Math.'], ['lab-ps2', '📘 Problem Set 02: Scenario-based', 'Several concepts combined in small real-world programs.'], ['lab-ps3', '📙 Problem Set 03: Extended scenarios', 'Bigger programs with a separate Main class.'], ['lab-ps4', '📕 Problem Set 04: Point, Circle, Rectangle, Flag', 'Classes that use other classes (composition) + geometry.']];
 
   const done = new Set(OOP.load('oop-done', []));
@@ -87,21 +93,22 @@
     const subs = Object.keys(SUBTOPICS);
     const short = p => ({ Spring: 'Sp', Summer: 'Su', Fall: 'Fa' })[PAPERS[p].split(' ')[0]] + PAPERS[p].slice(-2);
     const heat = '<div class="table-wrap"><table class="heat"><thead><tr><th></th>' +
-      paperOrder.map(p => '<th title="' + esc(PAPERS[p]) + '">' + short(p) + '</th>').join('') + '</tr></thead><tbody>' +
-      subs.map(s => '<tr><th>' + esc(SUBTOPICS[s]) + '</th>' + paperOrder.map(p => {
+      midPapers.map(p => '<th title="' + esc(PAPERS[p]) + '">' + short(p) + '</th>').join('') + '</tr></thead><tbody>' +
+      subs.filter(s => OOP.questions.some(q => !isFinal(q) && q.sub.includes(s))).map(s => '<tr><th>' + esc(SUBTOPICS[s]) + '</th>' + midPapers.map(p => {
         const c = OOP.questions.filter(q => q.paper === p && q.sub.includes(s)).length;
         return '<td title="' + esc(PAPERS[p] + ' · ' + SUBTOPICS[s] + ': ' + c + ' question(s)') + '"><span class="hc' + (c ? ' on' : '') + '" style="' + (c ? 'opacity:' + Math.min(1, .45 + c * .25) : '') + '">' + (c || '') + '</span></td>';
       }).join('') + '</tr>').join('') + '</tbody></table></div>' +
       '<p class="muted" style="font-size:.8rem;margin-bottom:0">Sp = Spring, Su = Summer, Fa = Fall; 17 = 2017 … 26 = 2026. Hover a cell for details.</p>';
     return '<div class="page">' +
       '<div class="card hero"><h1>CSE 1115 · OOP mid-term notes</h1>' +
-      '<p>Notes for every mid lecture, every past mid question from 24 papers (Fall 2017 to Spring 2026) with solutions, ' +
+      '<p>Notes for every mid lecture, every past mid question from 24 papers (Fall 2017 to Spring 2026) with solutions, the abstract class and interface questions from the finals, ' +
       'exam tricks, and step-by-step visualisers that show the stack, the heap and the references while the code runs.</p>' +
       '<div class="stats"><div class="stat"><b>' + nq + '</b><span>solved past questions</span></div>' +
       '<div class="stat"><b>' + OOP.practice.length + '</b><span>practice problems</span></div>' +
       '<div class="stat"><b>' + nt + '</b><span>interactive visualisers</span></div>' +
-      '<div class="stat"><b>24</b><span>papers analysed</span></div></div></div>' +
-      '<div class="callout tip" style="margin-top:16px"><b class="t">🧪 Lab (CSE 1116)</b><b>Lab Mid:</b> <a href="#/learn/lab-mid">Lab Mid notes</a> (21 Dec, Classes 1–4 + 6: syllabus map, 2-day plan, Class 6 polymorphism/casting/factory), then <a href="#/labmid">Lab Mid practice</a> (write-a-program sets for every class, Set A, Set B, Summer 2025, two mocks, drills, Problem Sets 05–07).<br><b>Lab CT 1:</b> <a href="#/learn/lab-ct1">notes</a> and <a href="#/lab">practice</a> (past CT1 papers, mock CTs, Problem Sets 01–04).</div>' +
+      '<div class="stat"><b>50</b><span>papers analysed</span></div></div></div>' +
+      '<div class="callout tip" style="margin-top:16px"><b class="t">🧩 Next CT: Abstract Class &amp; Interface</b><a href="#/learn/abstract-interface">Notes</a> (Lecture 5, theory answers, mock CTs), then <a href="#/questions/abstract">past final and mid questions</a> and <a href="#/practice-abstract">practice problems</a>.</div>' +
+      '<div class="callout tip"><b class="t">🧪 Lab (CSE 1116)</b><b>Lab Mid:</b> <a href="#/learn/lab-mid">Lab Mid notes</a> (21 Dec, Classes 1–4 + 6: syllabus map, 2-day plan, Class 6 polymorphism/casting/factory), then <a href="#/labmid">Lab Mid practice</a> (write-a-program sets for every class, Set A, Set B, Summer 2025, two mocks, drills, Problem Sets 05–06).<br><b>Lab CT 1:</b> <a href="#/learn/lab-ct1">notes</a> and <a href="#/lab">practice</a> (past CT1 papers, mock CTs, Problem Sets 01–04).</div>' +
       '<div class="callout note"><b class="t">☕ Java Mastery (beyond the course)</b><a href="#/mastery">The Java Mastery roadmap</a>: 28 modules from how the JVM runs your code to HashMap internals, concurrency and GC, each with internals, traps, interview questions and verified drills.</div>' +
       '<h2>Start here</h2><div class="grid cols-3">' +
       tile('#/learn/java-basics', '☕ Java basics', 'Lectures 1–2: JVM & bytecode, data types, casting, naming rules, loops, break/continue.') +
@@ -110,9 +117,9 @@
       tile('#/cheatsheet', '⚡ Exam cheat-sheet', 'Every trap that has appeared in the papers, on one page. Read it the night before.') +
       tile('#/questions/class', '📝 Class & Object questions', 'Output tracing, write-the-class and fix-the-error questions with full answers.') +
       tile('#/questions/array', '📝 Array questions', 'Every array question from the mids, solved and explained.') +
-      tile('#/learn/oop', '🧬 Inheritance & Polymorphism', 'Lecture 4: extends, super, constructor order, overriding, upcasting/downcasting, binding, abstract classes, interfaces.') +
-      tile('#/questions/oop', '📝 Inheritance & Polymorphism questions', 'Every inheritance, polymorphism, abstract-class and interface question from the mids.') +
-      tile('#/practice', '💻 Practice problems', 'The course practice sheets solved: Class & Object, Inheritance, Polymorphism, Abstract Class, Interface, plus 32 array problems.') +
+      tile('#/learn/oop', '🧬 Inheritance & Polymorphism', 'Lecture 4: extends, super, constructor order, overriding, upcasting/downcasting, binding.') +
+      tile('#/questions/oop', '📝 Inheritance & Polymorphism questions', 'Every inheritance and polymorphism question from the mids.') +
+      tile('#/practice', '💻 Practice problems', 'The course practice sheets solved: Class & Object, Inheritance, Polymorphism, plus 32 array problems.') +
       '</div>' +
       '<h2>What the mids actually ask</h2><p class="muted">Each cell counts questions on that topic in that paper. Darker = more. Initialization order and references show up in nearly every recent paper.</p>' +
       '<div class="card">' + heat + '</div>' +
@@ -128,18 +135,21 @@
   function questionsPage(topic, query) {
     const all = OOP.questions.filter(q => q.topic === topic);
     const subs = Object.keys(SUBTOPICS).filter(s => all.some(q => q.sub.includes(s)));
-    const state = OOP.load('oop-filter-' + topic, { sub: 'all', type: 'all' });
-    const title = TOPIC_NAME[topic] + ': past mid questions';
+    const hasFinals = all.some(isFinal);
+    const state = Object.assign({ sub: 'all', type: 'all', exam: 'all' }, OOP.load('oop-filter-' + topic, {}));
+    const title = TOPIC_NAME[topic] + (hasFinals ? ': past final and mid questions' : ': past mid questions');
+    // Heading a question is listed under: its first subtopic, but always one of this section's own in the abstract section.
+    const mainSub = q => topic === 'abstract' ? q.sub.find(s => OOP.ABSTRACT_SUBS.includes(s)) : q.sub[0];
     setTimeout(() => {
       const draw = () => {
-        let list = all.filter(q => (state.sub === 'all' || q.sub.includes(state.sub)) && (state.type === 'all' || q.type === state.type));
+        let list = all.filter(q => (state.sub === 'all' || q.sub.includes(state.sub)) && (state.type === 'all' || q.type === state.type) && (!hasFinals || state.exam === 'all' || isFinal(q) === (state.exam === 'final')));
         list = sortQs(list);
         const box = document.getElementById('qlist');
         if (!box) return;
         if (state.sub === 'all') {
-          // group by subtopic (primary = first sub)
+          // group by main subtopic
           box.innerHTML = subs.map(s => {
-            const g = list.filter(q => q.sub[0] === s);
+            const g = list.filter(q => mainSub(q) === s);
             return g.length ? '<div class="section-head"><h2>' + esc(SUBTOPICS[s]) + '</h2><span class="muted">' + g.length + '</span></div><div class="qlist">' + g.map(qExpandItem).join('') + '</div>' : '';
           }).join('') || '<div class="empty">No questions match.</div>';
         } else {
@@ -148,12 +158,15 @@
         wireQExpand(box);
         document.querySelectorAll('[data-fs]').forEach(c => c.classList.toggle('on', state.sub === c.dataset.fs));
         document.querySelectorAll('[data-ft]').forEach(c => c.classList.toggle('on', state.type === c.dataset.ft));
+        document.querySelectorAll('[data-fe]').forEach(c => c.classList.toggle('on', state.exam === c.dataset.fe));
       };
+      document.querySelectorAll('[data-fe]').forEach(c => c.onclick = () => { state.exam = c.dataset.fe; OOP.save('oop-filter-' + topic, state); draw(); });
       document.querySelectorAll('[data-fs]').forEach(c => c.onclick = () => { state.sub = c.dataset.fs; OOP.save('oop-filter-' + topic, state); draw(); });
       document.querySelectorAll('[data-ft]').forEach(c => c.onclick = () => { state.type = c.dataset.ft; OOP.save('oop-filter-' + topic, state); draw(); });
       draw();
     });
     return '<div class="page"><h1>' + title + '</h1><p class="muted">' + all.length + ' questions, newest papers first. Questions with <span class="badge viz">▶ visualiser</span> can be traced step by step.</p>' +
+      (hasFinals ? '<div class="filters"><b style="font-size:.85rem">Exam:</b> <button class="chip" data-fe="all">All</button><button class="chip" data-fe="final">Finals (' + all.filter(isFinal).length + ')</button><button class="chip" data-fe="mid">Mids (' + all.filter(q => !isFinal(q)).length + ')</button></div>' : '') +
       '<div class="filters"><b style="font-size:.85rem">Topic:</b> <button class="chip" data-fs="all">All</button>' +
       subs.map(s => '<button class="chip" data-fs="' + s + '">' + esc(SUBTOPICS[s]) + '</button>').join('') + '</div>' +
       '<div class="filters"><b style="font-size:.85rem">Type:</b> <button class="chip" data-ft="all">All</button>' +
@@ -162,8 +175,8 @@
   }
 
   function papersPage() {
-    return '<div class="page"><h1>Questions by paper</h1><p class="muted">Every mid question on Class &amp; Object, Arrays, and Inheritance &amp; Polymorphism (including abstract classes and interfaces).</p>' +
-      paperOrder.slice().reverse().map(p => {
+    return '<div class="page"><h1>Questions by paper</h1><p class="muted">Every mid question on Class &amp; Object, Arrays, and Inheritance &amp; Polymorphism (including abstract classes and interfaces). The finals come after the mids, with their abstract class and interface questions only.</p>' +
+      midPapers.slice().reverse().concat(finalPapers.slice().reverse()).map(p => {
         const qs = sortQs(OOP.questions.filter(q => q.paper === p));
         return '<div class="section-head"><h2>' + PAPERS[p] + '</h2><span class="muted">' + qs.length + ' covered</span></div>' +
           (qs.length ? '<div class="qlist">' + qs.map(qExpandItem).join('') + '</div>' : '<p class="muted">No Class/Object or Array questions in this paper (it is mostly inheritance / polymorphism).</p>');
@@ -215,7 +228,7 @@
   }
 
   function practicePage() {
-    const levels = [['class', '📦 Class & Object', 'The course practice sheet: write a class, then test it in main.'], ['basic', '🟢 Basic', 'Single loop over an array. These must be automatic.'], ['medium', '🟡 Medium', 'Two pointers, nested loops, sorting, 2D arrays.'], ['hard', '🔴 Hard', 'Classic interview-style array problems and arrays of objects.'], ['inheritance', '🧬 Inheritance', 'Course practice set: extends, super, constructor chaining, multilevel, final.'], ['polymorphism', '🎭 Polymorphism', 'Course practice set: overriding, overloading, upcasting, arrays of parent type.'], ['abstract', '🧩 Abstract class', 'Course practice set: abstract methods, abstract constructors, concrete + abstract mix.'], ['interface', '🔌 Interface', 'Course practice set: implements, default & static methods, multiple interfaces.']];
+    const levels = [['class', '📦 Class & Object', 'The course practice sheet: write a class, then test it in main.'], ['basic', '🟢 Basic', 'Single loop over an array. These must be automatic.'], ['medium', '🟡 Medium', 'Two pointers, nested loops, sorting, 2D arrays.'], ['hard', '🔴 Hard', 'Classic interview-style array problems and arrays of objects.'], ['inheritance', '🧬 Inheritance', 'Course practice set: extends, super, constructor chaining, multilevel, final.'], ['polymorphism', '🎭 Polymorphism', 'Course practice set: overriding, overloading, upcasting, arrays of parent type.']];
     return '<div class="page"><h1>Practice: write the code</h1>' +
       '<p class="muted">The Class &amp; Object problems are the course practice sheet, solved. The array problems go from basic to hard, and their visualisers let <b>you change the input</b> and watch the loop run. Every solution was run through Java. ' +
       'Problems tagged <span class="badge">mid</span> came up in a past mid paper.</p>' +
@@ -225,6 +238,19 @@
         return '<div class="section-head"><h2>' + name + '</h2><span class="muted">' + ps.length + ' problems · ' + d + '</span></div><div class="qlist">' +
           ps.map((p, i) => expandItem(p, ({ class: 'C', inheritance: 'IN', polymorphism: 'PO', abstract: 'AB', interface: 'IF' }[lv] || lv[0].toUpperCase()) + (i + 1),
             (p.mid ? '<span class="badge">mid ' + esc(p.mid) + '</span>' : '') + (p.input ? '<span class="badge viz">▶ visualiser</span>' : ''))).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+
+  function absPracticePage() {
+    const all = OOP.practice.filter(inAbs);
+    const n = all.filter(p => done.has(p.id)).length;
+    const tag = { abstract: 'AB', interface: 'IF', 'lm-ps7': 'P7-' };
+    return '<div class="page"><h1>🧩 Abstract Class &amp; Interface: practice</h1>' +
+      '<p class="muted">Write each one yourself, then open it to compare. Every solution was run through Java. Read the <a href="#/learn/abstract-interface">notes</a> first; real exam questions are under <a href="#/questions/abstract">past questions</a>. Done: <b>' + n + '</b> / ' + all.length + '.</p>' +
+      ABS_LEVELS.map(([lv, name, d]) => {
+        const ps = all.filter(p => p.level === lv);
+        return '<div class="section-head"><h2>' + name + '</h2><span class="muted">' + ps.length + ' problems · ' + d + '</span></div><div class="qlist">' +
+          ps.map((p, i) => expandItem(p, tag[lv] + (i + 1), (p.mid ? '<span class="badge">mid ' + esc(p.mid) + '</span>' : '') + (p.input ? '<span class="badge viz">▶ visualiser</span>' : ''))).join('') + '</div>';
       }).join('') + '</div>';
   }
 
@@ -271,7 +297,7 @@
   }
 
   function labMidPage() {
-    const all = OOP.practice.filter(p => p.level.startsWith('lm-'));
+    const all = OOP.practice.filter(p => p.level.startsWith('lm-') && !inAbs(p));
     const n = all.filter(p => done.has(p.id)).length;
     return '<div class="page"><h1>🧪 Lab Mid: practice</h1>' +
       '<p class="muted">Lab mid (21 December): <b>Classes 1, 2, 3, 4 and 6</b>. That is everything from CT1 plus encapsulation, inheritance, overriding, overloading, subclass polymorphism, typecasting and factory methods. The papers are one big multi-class design question (~25 marks). Click any problem to open its solution. Read the <a href="#/learn/lab-mid">Lab Mid notes</a> first. Done: <b>' + n + '</b> / ' + all.length + '.</p>' +
@@ -308,7 +334,7 @@
       if (r) r.onclick = () => { OOP.save('oop-rev-' + p.id, true); document.getElementById('ans').innerHTML = solutionHTML(p); wireCopy(); };
     });
     const shown = true;   // practice solutions are always shown directly
-    return '<div class="page wide"><div class="crumbs">' + (p.level.startsWith('lab-') ? '<a href="#/lab">Lab CT 1</a>' : p.level.startsWith('lm-') ? '<a href="#/labmid">Lab Mid</a>' : '<a href="#/practice">Practice</a>') + ' › ' + LEVEL_NAME[p.level] + '</div>' +
+    return '<div class="page wide"><div class="crumbs">' + (inAbs(p) ? '<a href="#/practice-abstract">Abstract Class &amp; Interface practice</a>' : p.level.startsWith('lab-') ? '<a href="#/lab">Lab CT 1</a>' : p.level.startsWith('lm-') ? '<a href="#/labmid">Lab Mid</a>' : '<a href="#/practice">Practice</a>') + ' › ' + LEVEL_NAME[p.level] + '</div>' +
       '<h1>' + esc(p.title) + '</h1><div class="badges"><span class="badge ' + (['basic', 'medium', 'hard'].includes(p.level) ? p.level : 'code') + '">' + LEVEL_NAME[p.level] + '</span>' + (p.mid ? '<span class="badge">asked in mid ' + esc(p.mid) + '</span>' : '') +
       (p.complexity ? '<span class="badge">' + esc(p.complexity) + '</span>' : '') +
       '<button class="btn small done-toggle" id="doneBtn">' + (done.has(p.id) ? '✅ Done' : '☐ Mark as done') + '</button></div>' +
@@ -377,9 +403,10 @@
     else if (parts[0] === 'q') { html = questionPage(parts[1]); const q = qById(parts[1]); nav = q ? 'questions/' + q.topic : ''; }
     else if (parts[0] === 'papers') { html = papersPage(); setTimeout(() => wireQExpand(app)); }
     else if (parts[0] === 'practice') { html = practicePage(); setTimeout(wireExpand); }
+    else if (parts[0] === 'practice-abstract') { html = absPracticePage(); setTimeout(wireExpand); }
     else if (parts[0] === 'lab') { html = labPage(); setTimeout(wireExpand); }
     else if (parts[0] === 'labmid') { html = labMidPage(); setTimeout(wireExpand); }
-    else if (parts[0] === 'p') { html = practiceDetail(parts[1]); const pp = OOP.practice.find(x => x.id === parts[1]); nav = pp && pp.level.startsWith('lab-') ? 'lab' : pp && pp.level.startsWith('lm-') ? 'labmid' : 'practice'; }
+    else if (parts[0] === 'p') { html = practiceDetail(parts[1]); const pp = OOP.practice.find(x => x.id === parts[1]); nav = pp && inAbs(pp) ? 'practice-abstract' : pp && pp.level.startsWith('lab-') ? 'lab' : pp && pp.level.startsWith('lm-') ? 'labmid' : 'practice'; }
     else if (parts[0] === 'cheatsheet') html = cheatsheet();
     else if (parts[0] === 'mastery') { html = OOP.JM.roadmapPage(); setTimeout(() => OOP.JM.wireRoadmap(app)); }
     else if (parts[0] === 'search') html = searchPage(decodeURIComponent((qs || '').replace(/^q=/, '')));

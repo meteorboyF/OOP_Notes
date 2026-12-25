@@ -14,6 +14,9 @@ window.OOP = (function () {
     '241': 'Spring 2024', '242': 'Summer 2024', '243': 'Fall 2024',
     '251': 'Spring 2025', '252': 'Summer 2025', '253': 'Fall 2025', '261': 'Spring 2026'
   };
+  // Final papers use the same trimester code with an F in front.
+  const FINALS = ['162', '163', '171', '172', '173', '181', '182', '183', '191', '192', '193', '211', '212', '213', '221', '222', '231', '232', '233', '241', '242', '243', '251', '252', '253', '261'];
+  FINALS.forEach(c => { PAPERS['F' + c] = 'Final ' + ['', 'Spring', 'Summer', 'Fall'][+c[2]] + ' 20' + c.slice(0, 2); });
 
   const SUBTOPICS = {
     'class-basics': 'Class & object basics',
@@ -35,8 +38,11 @@ window.OOP = (function () {
     'overriding': 'Overriding vs overloading',
     'polymorphism': 'Polymorphism, casting & binding',
     'abstract': 'Abstract classes',
-    'interface': 'Interfaces'
+    'interface': 'Interfaces',
+    'anonymous': 'Anonymous inner classes'
   };
+  // Questions on these subtopics live in the "Abstract Class & Interface" section, whichever paper they came from.
+  const ABSTRACT_SUBS = ['abstract', 'interface', 'anonymous'];
 
   // String.raw so "\n" inside Java code stays literally as backslash-n.
   const code = String.raw;
@@ -106,8 +112,8 @@ window.OOP = (function () {
   }
 
   return {
-    questions, practice, traces, pages, PAPERS, SUBTOPICS, code, esc, highlight, codeBlock, outBlock, hlLine, load, save,
-    Q(q) { questions.push(q); },
+    questions, practice, traces, pages, PAPERS, SUBTOPICS, ABSTRACT_SUBS, code, esc, highlight, codeBlock, outBlock, hlLine, load, save,
+    Q(q) { if (q.sub.some(s => ABSTRACT_SUBS.includes(s))) q.topic = 'abstract'; questions.push(q); },
     P(p) { practice.push(p); },
     T(id, t) { traces[id] = t; },
     page(id, p) { pages[id] = p; }
