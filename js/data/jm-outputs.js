@@ -220,5 +220,19 @@ OOP.JM_OUT = {
  "m8-p-pay": "#1 Rafi   Salaried   50000.00\n#2 Mitu   Manager    75000.00\n#3 Tania  Hourly     35000.00\ntotal 160000.00 tax 12500.00",
  "m8-p-set": "[c, a, b] size 3 attempts 4\n[a, b, c] attempts 3",
  "m8-p-strategy": "Mallard: flies with wings, quack\nRubber: cannot fly, squeak\nMallard: cannot fly, quack",
- "m8-weaker": "Line 3: error: run() in B cannot override run() in A"
+ "m8-weaker": "Line 3: error: run() in B cannot override run() in A",
+ "m9-ambig": "Line 7: error: reference to Date is ambiguous",
+ "m9-clone": "constructor A\n99 1\ntrue",
+ "m9-d1": "2 hi!\n10\nimmutable list",
+ "m9-d2": "2 ONE two",
+ "m9-d3": "false\ntrue false true\n5 5 1231 97\nfalse true\ntrue false",
+ "m9-d4": "Line 2: error: cannot inherit from final Base",
+ "m9-d5": "Line 7: error: local variables referenced from a lambda expression must be final or effectively final",
+ "m9-immutable": "OOP[9, 11][301]\nDSA[9, 11][301] OOP[9, 11][301]",
+ "m9-nohash": "true\ntrue\nfalse\n1",
+ "m9-object": "true\ntrue false true\nNice[x] Nice\nint[] true",
+ "m9-p-money": "0.30000000000000004\n0.30 BDT true 0.10 BDT\n0.20 BDT 0.60 BDT\nIllegalArgumentException: BDT vs USD\nArithmeticException: Rounding necessary\nArithmeticException: long overflow",
+ "m9-p-student": "ok   reflexive\nok   symmetric\nok   not null\nok   other type\nok   equal hash\nok   null name\nok   different marks\nok   set removes duplicates\nStudent[1, Rafi, 3.9, [80, 90]]",
+ "m9-private": "15 0 true\n8",
+ "m9-symmetry": "true false\nfalse true\ntrue 2\nPixel[x=1, color=red]"
 };
