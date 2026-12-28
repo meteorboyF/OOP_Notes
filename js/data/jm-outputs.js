@@ -203,5 +203,22 @@ OOP.JM_OUT = {
  "m7-static": "100 101 sold 2 tax 0.15\n2\n2",
  "m7-trigger": "42\n3\nP init\n1\nQ init\n43",
  "m7-virtual": "Base sees null 0 7\nderived 7 7",
- "m7-written": "init a\nblock, b=0\ninit b\nmain\n22"
+ "m7-written": "init a\nblock, b=0\ninit b\nmain\n22",
+ "m8-cast": "woof exactly Dog\nwoof a subclass: Puppy\nnot a dog\nnot a dog\nClassCastException\nnull\ncompiles, fails at run time",
+ "m8-covariant": "saving circle\n3\nsaving circle",
+ "m8-d1": "B-Object\nA-String\nB-Object\nB-Integer",
+ "m8-d2": "1 10 20\n10 1 2",
+ "m8-d3": "Report ready\n== report ==\nsales: 42\n== end ==\n(sales dept)",
+ "m8-d4": "true\nfalse\nfalse",
+ "m8-d5": "Line 8: error: unreported exception Exception; must be caught or declared to be thrown",
+ "m8-d6": "10.5\ntrue\n0.0",
+ "m8-default": "walk and swim\nswim fast\nroll",
+ "m8-fragile": "3 elements, counted 6",
+ "m8-leak": "[A, B, D] 99\nrefused\n[]",
+ "m8-notoverride": "animal secret\nanimal cat\neats anything\neats fish",
+ "m8-objdefault": "Line 2: error: default method toString in interface Named overrides a member of java.lang.Object",
+ "m8-p-pay": "#1 Rafi   Salaried   50000.00\n#2 Mitu   Manager    75000.00\n#3 Tania  Hourly     35000.00\ntotal 160000.00 tax 12500.00",
+ "m8-p-set": "[c, a, b] size 3 attempts 4\n[a, b, c] attempts 3",
+ "m8-p-strategy": "Mallard: flies with wings, quack\nRubber: cannot fly, squeak\nMallard: cannot fly, quack",
+ "m8-weaker": "Line 3: error: run() in B cannot override run() in A"
 };
