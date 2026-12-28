@@ -123,6 +123,50 @@ public class Main {
 }`, '<p>The famous class whose order is <b>not</b> consistent with equals. <code>equals</code> also compares the scale (1.0 vs 1.00), <code>compareTo</code> only the value. So a HashSet keeps both and a TreeSet keeps one. The case-insensitive TreeSet uses the same effect on purpose.</p>')}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m15-d1', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<List<Integer>> s = new HashSet<>();
+        List<Integer> l = new ArrayList<>(List.of(1));
+        s.add(l);
+        l.add(2);
+        System.out.println(s.contains(l) + " " + s.contains(List.of(1)) + " " + s.size());
+        System.out.println(s.remove(l) + " " + s + " " + s.add(l) + " " + s.size());
+    }
+}`, '<p>The list changed after it was added, so its hash changed. It sits in the old bucket, and nobody finds it: not with the new content (wrong bucket or wrong stored hash), and not with the old one (the hash fits, but <code>equals</code> fails). In the end the set holds the <b>same object twice</b>.</p>')}
+${predict('m15-d2', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<String> byLength = new TreeSet<>(Comparator.comparing(String::length));
+        Collections.addAll(byLength, "pear", "fig", "kiwi", "apple", "nut");
+        System.out.println(byLength + " " + byLength.contains("xxx"));
+        byLength.remove("???");
+        System.out.println(byLength);
+        Set<String> good = new TreeSet<>(Comparator.comparing(String::length).thenComparing(Comparator.reverseOrder()));
+        Collections.addAll(good, "pear", "fig", "kiwi", "apple", "nut");
+        System.out.println(good);
+    }
+}`, '<p>For the first set, all words of the same length are the same element. It even “contains” xxx, and removing ??? removes fig. A second comparison key repairs it.</p>')}
+${predict('m15-d3', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try { Set.of(1, 2, 1); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+        Set<Short> s = new HashSet<>();
+        for (short i = 0; i < 5; i++) { s.add(i); s.remove(i - 1); }
+        System.out.println(s.size());
+        Set<Object> mixed = new HashSet<>(Arrays.asList(1, 1L, 1.0, '1', "1", null, null));
+        System.out.println(mixed.size());
+    }
+}`, '<p>The famous Short puzzle: <code>i - 1</code> is an <b>int</b>, so it is boxed to Integer, and an Integer never equals a Short. Nothing is removed. It compiles because <code>remove</code> takes an Object. In the last set, only the two nulls are equal.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('How does HashSet work internally? How does it detect duplicates?', `<p>It wraps a HashMap with the elements as keys and one shared dummy value. For <code>add</code>, the hash selects the bucket, and an existing element with the same hash for which <code>equals</code> is true means duplicate: the old one stays and <code>add</code> returns false.</p>`, ['What if hashCode is not overridden? (Equal objects are stored twice.)', 'What if it always returns 1? (Correct but slow.)'])}
 ${iq('HashSet vs LinkedHashSet vs TreeSet?', `<p>No order and O(1); insertion order and O(1) with extra links; sorted order and O(log n) with range methods. Default: HashSet. LinkedHashSet for stable output. TreeSet for sorting or neighbours.</p>`)}

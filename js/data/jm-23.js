@@ -206,6 +206,65 @@ public class Main {
 ${trap('Security: never deserialize data you do not trust', `<p>Reading a serialized object can run code from any class on the class path. Attackers combine existing classes into “gadget chains” and take over servers; this has been one of the worst families of Java security holes. For data exchange use JSON or Protocol Buffers. If you must read objects, set an <code>ObjectInputFilter</code> that allows only the classes you expect.</p>`)}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m23-d1', code`
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(65); out.write(321); out.write(-1);
+        byte[] b = out.toByteArray();
+        System.out.println(b.length + " " + b[0] + " " + b[1] + " " + b[2]);
+        InputStream in = new ByteArrayInputStream(b);
+        in.skip(2);
+        System.out.println(in.read() + " " + in.read() + " " + in.read());
+        System.out.println((byte) 200 + " " + ((byte) 200 & 0xFF));
+    }
+}`, '<p><code>write(int)</code> writes only the lowest 8 bits: 321 is 256 + 65. The byte −1 comes back as 255, so it is not confused with the end (−1). <code>&amp; 0xFF</code> turns a signed byte into 0 to 255.</p>')}
+${predict('m23-d2', code`
+import java.io.*;
+
+public class Main {
+    static class Loud extends FilterWriter {
+        final String n;
+        Loud(String n, Writer w) { super(w); this.n = n; }
+        @Override public void close() throws IOException { System.out.println("close " + n); super.close(); }
+    }
+    public static void main(String[] args) throws IOException {
+        StringWriter target = new StringWriter();
+        BufferedWriter w = new BufferedWriter(new Loud("inner", target));
+        w.write("data");
+        System.out.println("[" + target + "]");
+        w.flush();
+        System.out.println("[" + target + "]");
+        w.close();
+        try { w.write("more"); } catch (IOException e) { System.out.println(e.getMessage()); }
+        BufferedReader r = new BufferedReader(new StringReader("a\r\n\nb"));
+        System.out.println("[" + r.readLine() + "][" + r.readLine() + "][" + r.readLine() + "][" + r.readLine() + "]");
+    }
+}`, '<p>Before the flush, the text is only in the buffer. Closing the outer writer closes the inner one. <code>readLine</code> removes the line end, whatever its kind. An empty line is an empty string; only the end of the input is null.</p>')}
+${predict('m23-d3', code`
+import java.io.*;
+
+public class Main {
+    record Age(int v) implements Serializable { Age { System.out.println("check " + v); } }
+    enum Color { RED }
+    static Object copy(Object o) throws Exception {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        new ObjectOutputStream(b).writeObject(o);
+        return new ObjectInputStream(new ByteArrayInputStream(b.toByteArray())).readObject();
+    }
+    public static void main(String[] args) throws Exception {
+        Age a = new Age(5);
+        Object c = copy(a);
+        System.out.println(c.equals(a) + " " + (c == a));
+        System.out.println(copy(Color.RED) == Color.RED);
+        System.out.println(((int[]) copy(new int[]{1, 2})).length + " " + copy("x").equals("x"));
+    }
+}`, '<p>For records the constructor runs again when reading, so invalid data is refused. Enum constants are written by name and stay unique. Arrays and strings are serializable.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('InputStream vs Reader?', `<p>InputStream delivers bytes, Reader delivers characters decoded with a charset. Binary data → streams. Text → readers. <code>InputStreamReader</code> connects them.</p>`)}
 ${iq('Why use BufferedReader?', `<p>It reads big blocks into memory, so there are far fewer system calls, and it adds <code>readLine()</code>.</p>`)}

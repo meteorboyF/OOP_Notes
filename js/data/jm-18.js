@@ -194,6 +194,60 @@ module com.example.shop {
 <p>Modules add a level above packages. The JDK itself is split into modules, which is why reflection into JDK internals is now blocked by default. Many applications do not define their own modules. Know what <code>requires</code> and <code>exports</code> do.</p>`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m18-d1', code`
+public class Main {
+    static int days(int m) {
+        return switch (m) {
+            case 2 -> 28;
+            case 4, 6, 9, 11 -> 30;
+            default -> {
+                if (m < 1 || m > 12) throw new IllegalArgumentException("month " + m);
+                yield 31;
+            }
+        };
+    }
+    public static void main(String[] args) {
+        System.out.println(days(2) + " " + days(9) + " " + days(12));
+        try { days(13); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+        int n = 1;
+        switch (n) { case 1: System.out.print("one "); case 2: System.out.print("two "); default: System.out.println("rest"); }
+    }
+}`, '<p>With <code>-&gt;</code> exactly one branch runs, and <code>yield</code> gives the value of a block. The old form with a colon falls through to the next case unless you write <code>break</code>.</p>')}
+${predict('m18-d2', code`
+public class Main {
+    public static void main(String[] args) {
+        String t = """
+            Hello
+              "World"
+            one \
+            line
+            """;
+        System.out.print(t);
+        System.out.println(t.lines().count() + " " + t.endsWith("\n") + " " + t.startsWith(" "));
+        String u = """
+            x""";
+        System.out.println(u.length());
+    }
+}`, '<p>The indentation that all lines share is removed; the closing <code>"""</code> counts too. A backslash at the end joins two lines. If the closing quotes stand on their own line, the text ends with a line break; in u it does not.</p>')}
+${predict('m18-d3', code`
+import java.util.*;
+
+public class Main {
+    record Data(int[] a, List<String> l) { }
+    record Celsius(double v) { Celsius { v = Math.round(v * 10) / 10.0; } }
+    public static void main(String[] args) {
+        int[] arr = {1};
+        Data x = new Data(arr, List.of("k")), y = new Data(new int[]{1}, List.of("k")), z = new Data(arr, List.of("k"));
+        System.out.println(x.equals(y) + " " + x.equals(z));
+        arr[0] = 5;
+        System.out.println(x.a()[0]);
+        System.out.println(new Celsius(36.66) + " " + new Celsius(36.7).equals(new Celsius(36.66)));
+        try { List.of(1, 2).contains(null); } catch (NullPointerException e) { System.out.println("List.of hates null"); }
+    }
+}`, '<p>Records compare arrays with <code>==</code>, and the array can still be changed from outside. A compact constructor may adjust the <b>parameters</b>; the fields are assigned from them afterwards.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Record vs normal class? When not to use a record?', `<p>A record generates a constructor, accessors, equals, hashCode and toString from its components. It is final and shallowly immutable, and cannot extend a class or have extra instance fields. Do not use it for JPA entities, objects with changing state, or when you want to hide the data.</p>`, ['Can a record implement an interface? (Yes.)', 'Is it deeply immutable? (No.)', 'What is a compact constructor?', 'Record vs Lombok @Value? (Language feature vs build-time tool.)'])}
 ${iq('What are sealed classes for?', `<p>To control who can extend a type. The domain is modelled as a closed set, and switches over it can be checked for completeness. <code>final</code> allows nobody, sealed allows a list, a normal class allows everybody.</p>`)}

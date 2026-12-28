@@ -151,6 +151,71 @@ public class Main {
 ${tip('Shallow vs retained size', `<p><b>Shallow</b>: the object alone. <b>Retained</b>: everything that would be freed if this object went away. A HashMap is about 48 bytes shallow, and perhaps 2 GB retained.</p>`)}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m22-d1', code`
+import java.lang.ref.*;
+import java.util.*;
+
+public class Main {
+    static class Box { Box next; }
+    static final List<WeakReference<Box>> ALL = new ArrayList<>();
+    static Box make() { Box b = new Box(); ALL.add(new WeakReference<>(b)); return b; }
+    static Box kept;
+    public static void main(String[] args) throws InterruptedException {
+        Box a = make(), b = make(), c3 = make();
+        make();
+        a.next = b; b.next = c3; c3.next = a;
+        kept = b;
+        a = null; b = null; c3 = null;
+        for (int i = 0; i < 20; i++) { System.gc(); Thread.sleep(5); }
+        System.out.println(ALL.stream().filter(w -> w.get() == null).count() + " of 4 collected");
+        kept = null;
+        for (int i = 0; i < 20; i++) { System.gc(); Thread.sleep(5); }
+        System.out.println(ALL.stream().filter(w -> w.get() == null).count() + " of 4 collected");
+    }
+}`, '<p>The typical exam question “how many objects can be collected?”. Only the unnamed fourth one at first: from <code>kept</code> you can still reach b, then c3, then a. Afterwards the ring of three is unreachable, and all go.</p>')}
+${predict('m22-d2', code`
+import java.lang.ref.*;
+
+public class Main {
+    static class Screen {
+        final byte[] big = new byte[100_000];
+        Runnable usesField() { return () -> System.out.print(big.length > 0 ? "" : "?"); }
+        Runnable usesCopy() { int n = big.length; return () -> System.out.print(n > 0 ? "" : "?"); }
+    }
+    static boolean gone(WeakReference<?> w) throws InterruptedException {
+        for (int i = 0; i < 20 && w.get() != null; i++) { System.gc(); Thread.sleep(5); }
+        return w.get() == null;
+    }
+    public static void main(String[] args) throws InterruptedException {
+        Screen s1 = new Screen(), s2 = new Screen();
+        Runnable r1 = s1.usesField(), r2 = s2.usesCopy();
+        WeakReference<Screen> w1 = new WeakReference<>(s1), w2 = new WeakReference<>(s2);
+        s1 = null; s2 = null;
+        System.out.println(gone(w1) + " " + gone(w2));
+        r1.run(); r2.run();
+    }
+}`, '<p>A lambda that uses a field captures <code>this</code>, and with it the whole object. Copy the one value you need into a local variable, and the big object is free. This is how small callbacks keep large screens alive.</p>')}
+${predict('m22-d3', code`
+import java.util.*;
+
+public class Main {
+    static int depth = 0;
+    static int endless(int n) { depth++; return endless(n + 1) + 1; }
+    public static void main(String[] args) {
+        List<String> trail = new ArrayList<>();
+        try { endless(0); trail.add("returned"); }
+        catch (Exception e) { trail.add("Exception"); }
+        catch (StackOverflowError e) { trail.add("Error"); }
+        finally { trail.add("finally"); }
+        System.out.println(trail + " " + (depth > 500));
+        String s = "a";
+        for (int i = 0; i < 3; i++) s += s;
+        System.out.println(s.length());
+    }
+}`, '<p><code>catch (Exception e)</code> does not catch an Error. A stack overflow leaves the heap untouched, so the program can go on. The string doubles every round: 2, 4, 8. Thirty rounds would need a gigabyte.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('How does garbage collection work in Java?', `<p>The collector marks everything reachable from the GC roots and reclaims the rest. Because most objects die young, the heap has a young and an old generation: frequent cheap minor collections copy survivors, and long-lived objects are promoted. G1, the default, splits the heap into regions and cleans those with the most garbage first.</p>`, ['What are GC roots?', 'What is stop-the-world?', 'Why copy instead of sweep in the young generation? (Few survivors, no fragmentation.)'])}
 ${iq('Can Java have memory leaks? Give an example.', `<p>Yes: objects that are reachable but no longer needed. A static map without a limit, listeners never removed, a ThreadLocal in a pool. The GC cannot help. Find them by comparing heap dumps.</p>`)}

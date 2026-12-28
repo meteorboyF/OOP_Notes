@@ -199,6 +199,55 @@ public class Main {
 }`, { note: '<p>The first value of <code>reduce</code> must be neutral (0 for sum, 1 for product): in parallel it is used once per part. The function must be associative. <code>collect</code> and <code>toList</code> keep the order even in parallel; <code>forEach</code> does not (<code>forEachOrdered</code> does).</p>' })}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m17-d1', code`
+import java.util.*;
+import java.util.stream.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> l = new ArrayList<>(List.of(1, 2, 3));
+        System.out.println(l.stream().peek(x -> System.out.print("p" + x + " ")).count());
+        System.out.println(l.stream().filter(x -> x > 0).peek(x -> System.out.print("p" + x + " ")).count());
+        Stream<Integer> s = l.stream();
+        l.add(4);
+        System.out.println(s.map(x -> x * 2).toList());
+    }
+}`, '<p>In the first line the size is known without looking at the elements, so since Java 9 the pipeline is skipped, and <code>peek</code> with it. A filter makes the size unknown, so everything runs. A stream looks at its source only when the terminal operation starts, so it sees the 4.</p>')}
+${predict('m17-d2', code`
+import java.util.*;
+import java.util.function.*;
+
+public class Main {
+    static String name(String s) { System.out.print("<" + s + "> "); return s; }
+    public static void main(String[] args) {
+        String s = "abc";
+        Supplier<Integer> now = s::length;
+        s = "changed!";
+        System.out.println(now.get());
+        Supplier<Integer> once = name("xy")::length;
+        Supplier<Integer> each = () -> name("xy").length();
+        System.out.println(once.get() + once.get());
+        System.out.println(each.get() + each.get());
+    }
+}`, '<p>In <code>expression::method</code> the expression is evaluated <b>once</b>, when the reference is created. In a lambda the body runs at every call. That is also why <code>s::length</code> compiles although s changes later; <code>() -&gt; s.length()</code> would not.</p>')}
+${predict('m17-d3', code`
+import java.util.*;
+import java.util.stream.*;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Stream.of(5, 3, 1, 4).limit(2).sorted().toList() + " " + Stream.of(5, 3, 1, 4).sorted().limit(2).toList());
+        System.out.println(Stream.of("a,b", "c").map(x -> x.split(",")).count() + " " + Stream.of("a,b", "c").flatMap(x -> Arrays.stream(x.split(","))).count());
+        System.out.println(IntStream.range(0, 0).max().isPresent() + " " + IntStream.range(0, 0).sum() + " " + IntStream.empty().average());
+        try { Stream.of(1, 2).toList().add(3); } catch (UnsupportedOperationException e) { System.out.println("toList is read-only"); }
+        List<Integer> c = Stream.of(1, 2).collect(Collectors.toList());
+        c.add(3);
+        System.out.println(c);
+    }
+}`, '<p>The order of operations matters. The sum of nothing is 0, but there is no maximum or average of nothing, hence the Optional. <code>collect(toList())</code> gives an ArrayList today, though the documentation does not promise it; ask for <code>toCollection(ArrayList::new)</code> if you need to change the list.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('What is a functional interface? Is @FunctionalInterface required?', `<p>An interface with exactly one abstract method; it can have default and static methods. The annotation is optional and makes the compiler check it. Comparator qualifies although it also declares <code>equals</code>, because that is a method of Object.</p>`)}
 ${iq('Lambda vs anonymous class?', `<p>A lambda implements only functional interfaces, has no own <code>this</code> and no fields, and compiles to <code>invokedynamic</code>. An anonymous class creates a real class, can have state and several methods, and can extend a class.</p>`)}

@@ -349,6 +349,65 @@ public class Main {
 }`, '<p>A ThreadLocal has one value <b>per thread</b>. Pool threads are reused, so the second task sees the first task’s user: a real security bug in web servers, and a memory leak. Always <code>remove()</code> in a <code>finally</code>.</p>')}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m20-d1', code`
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Semaphore s = new Semaphore(1);
+        s.release(); s.release();
+        System.out.println(s.availablePermits());
+        CountDownLatch l = new CountDownLatch(1);
+        l.countDown(); l.countDown();
+        l.await();
+        System.out.println(l.getCount());
+        System.out.println(new AtomicInteger(1).equals(new AtomicInteger(1)));
+        int[] calls = {0};
+        FutureTask<Integer> f = new FutureTask<>(() -> ++calls[0]);
+        f.run(); f.run();
+        System.out.println(f.get() + " " + calls[0]);
+    }
+}`, '<p>A Semaphore does not remember who took a permit, and <code>release</code> can raise the number above the start value: a wrong extra release breaks your limit silently. A latch stops at 0. Atomic classes do not override <code>equals</code>. A FutureTask runs once.</p>')}
+${predict('m20-d2', code`
+import java.util.concurrent.locks.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ReentrantLock lock = new ReentrantLock();
+        lock.lock(); lock.lock();
+        lock.unlock();
+        System.out.println(lock.isLocked() + " " + lock.getHoldCount());
+        lock.unlock();
+        try { lock.unlock(); } catch (IllegalMonitorStateException e) { System.out.println("not mine"); }
+        ReentrantReadWriteLock rw = new ReentrantReadWriteLock();
+        rw.readLock().lock();
+        System.out.println("read to write: " + rw.writeLock().tryLock());
+        rw.readLock().unlock();
+        rw.writeLock().lock();
+        System.out.println("write to read: " + rw.readLock().tryLock());
+    }
+}`, '<p>Every <code>lock</code> needs its own <code>unlock</code>. A thread that holds the read lock cannot get the write lock, not even when it is the only reader: with <code>lock()</code> instead of <code>tryLock()</code> it would wait for itself forever. The other direction, downgrading, is allowed.</p>')}
+${predict('m20-d3', code`
+import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        CompletableFuture<String> f = new CompletableFuture<>();
+        f.thenAccept(x -> System.out.println("A " + x));
+        System.out.println("before");
+        System.out.println(f.complete("1") + " " + f.complete("2"));
+        f.thenAccept(x -> System.out.println("B " + x));
+        CompletableFuture<Integer> g = CompletableFuture.completedFuture(4)
+            .thenApply(x -> x / 0)
+            .thenApply(x -> { System.out.println("skipped"); return x; })
+            .handle((v, e) -> e == null ? v : -1);
+        System.out.println(g.join() + " " + g.isCompletedExceptionally());
+    }
+}`, '<p>The waiting step A runs inside the call of <code>complete</code>, in that same thread. Only the first <code>complete</code> counts. B runs at once, because the value is there. After an error, normal steps are skipped until <code>handle</code> or <code>exceptionally</code> turns it into a value again.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('synchronized vs volatile?', `<p>volatile: visibility and ordering for one variable, no lock, no atomic sequences. synchronized: visibility <b>and</b> mutual exclusion for a whole block, and threads may block. Flag → volatile. Counter → atomic. Several fields that belong together → lock.</p>`)}
 ${iq('sleep() vs wait()?', `<p>sleep is a static Thread method, pauses for a time and keeps locks. wait is an Object method, must be called while holding the object’s monitor, releases it, and waits for a notify.</p>`, ['Why are wait and notify in Object? (The lock belongs to the object, not to the thread.)', 'notify or notifyAll? (notifyAll, unless all waiters are equal and one is enough.)'])}

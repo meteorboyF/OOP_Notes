@@ -213,6 +213,51 @@ public class Main {
 ${tip('Three ways to be safe', `<ol><li><b>Do not share.</b> Local variables live on each thread’s own stack and are always safe (the objects they point to may not be).</li><li><b>Do not change.</b> Immutable objects can be shared freely.</li><li><b>Synchronise</b> every access, reads included: locks, atomics, concurrent collections (Module 20).</li></ol><p>Try them in this order.</p>`)}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m19-d1', code`
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Thread t = new Thread(() -> System.out.println("run"));
+        t.join();
+        System.out.println("join returned, alive " + t.isAlive());
+        t.start(); t.join();
+        System.out.println(t.isAlive() + " " + t.getState());
+        Thread.currentThread().interrupt();
+        try { Thread.sleep(10_000); System.out.println("slept"); }
+        catch (InterruptedException e) { System.out.println("no sleep at all, flag " + Thread.currentThread().isInterrupted()); }
+    }
+}`, '<p>Joining a thread that has not started returns at once, because it is not alive: a silent bug. If the interrupt flag is already set, <code>sleep</code> throws immediately and clears it.</p>')}
+${predict('m19-d2', code`
+public class Main {
+    static int shared = 0;
+    static void work(int[] box) { int local = 0; local++; box[0]++; shared++; System.out.print(local + "" + box[0] + shared + " "); }
+    public static void main(String[] args) throws Exception {
+        int[] common = {0};
+        for (int i = 0; i < 3; i++) {
+            Thread t = new Thread(() -> work(common));
+            t.start();
+            t.join();
+        }
+        Thread u = new Thread(() -> work(new int[1]));
+        u.start(); u.join();
+        System.out.println();
+    }
+}`, '<p>Each call has its own <code>local</code>, always 1. The array lives on the heap and is shared by the first three threads; the last one gets its own. The static field is shared by all. Start followed directly by join means one after another, so there is no race here, and no parallelism either.</p>')}
+${predict('m19-d3', code`
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Thread child = new Thread(() -> {
+            try { System.out.println("in " + Thread.currentThread().getName()); throw new RuntimeException("x"); }
+            finally { System.out.println("finally runs"); }
+        }, "child");
+        child.setUncaughtExceptionHandler((t, e) -> System.out.println("handler in " + Thread.currentThread().getName()));
+        child.start();
+        child.join();
+        System.out.println("main ends normally, child " + child.getState());
+    }
+}`, '<p>The exception ends the child, after its finally block. The handler runs <b>in the dying thread</b>. <code>join</code> does not pass the exception on: main learns nothing. With a Future, <code>get()</code> would have reported it.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Process vs thread?', `<p>A process has its own memory and is isolated by the operating system. Threads live in one process and share its heap and class data; each has its own stack and program counter. Threads are cheaper to create and to communicate with, but one can corrupt data for all.</p>`)}
 ${iq('Runnable vs Thread? Runnable vs Callable?', `<p>Runnable is a task, Thread is the worker. Implementing Runnable leaves your class free to extend something else, and lets pools run it. Callable returns a value and may throw checked exceptions; you get both through <code>Future.get()</code>.</p>`)}

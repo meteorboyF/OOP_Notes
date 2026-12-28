@@ -305,6 +305,57 @@ public class Main {
 ${trap('Do not worship SOLID', `<p>An interface with one implementation, created “just in case”, is only extra reading. Apply a principle when it solves a problem you have: a change that keeps hurting, or code you cannot test. Saying this in an interview shows judgement.</p>`)}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m10-d1', code`
+public class Main {
+    int x = 1;
+    class Inner {
+        int x = 2;
+        void show(int x) { System.out.println(x + " " + this.x + " " + Main.this.x); }
+    }
+    static class Nested { int x = 7; }
+    public static void main(String[] args) {
+        Main m = new Main();
+        Main.Inner in = m.new Inner();
+        m.x = 10;
+        in.show(3);
+        System.out.println(new Nested().x);
+    }
+}`, '<p>Three variables named x. The parameter wins, <code>this.x</code> is the inner object’s, <code>Main.this.x</code> the outer object’s, read at the moment of the call (10). An inner object needs an outer one to exist; a static nested class does not.</p>')}
+${predict('m10-d2', code`
+public class Main {
+    enum Level {
+        LOW(1), HIGH(5) { @Override String mark() { return "!"; } };
+        static int made = 0;
+        final int w;
+        Level(int w) { this.w = w; }
+        String mark() { return "."; }
+    }
+    public static void main(String[] args) {
+        System.out.println(Level.HIGH.mark() + Level.LOW.mark() + " " + Level.HIGH.compareTo(Level.LOW));
+        System.out.println((Level.HIGH.getClass() == Level.class) + " " + (Level.HIGH.getDeclaringClass() == Level.class));
+        System.out.println(Level.valueOf("LOW") == Level.LOW);
+        try { Level.valueOf("low"); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+    }
+}`, '<p><code>compareTo</code> compares the positions, not your field w. A constant with its own body is an object of a small subclass, so <code>getClass()</code> differs; use <code>getDeclaringClass()</code>. <code>valueOf</code> is case-sensitive.</p>')}
+${predict('m10-d3', code`
+import java.util.*;
+
+public class Main {
+    interface Greeter { String greet(); }
+    public static void main(String[] args) {
+        List<Greeter> l = new ArrayList<>();
+        for (String n : List.of("a", "b")) {
+            l.add(new Greeter() {
+                int calls = 0;
+                public String greet() { return n + ++calls; }
+            });
+        }
+        System.out.println(l.get(0).greet() + l.get(0).greet() + l.get(1).greet());
+    }
+}`, '<p>Each round creates a new object with its own <code>calls</code> and its own copy of n. The loop variable of a for-each loop is a new variable in every round, so it is effectively final.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Inner class vs static nested class?', `<p>An inner object is tied to an outer object through a hidden reference, can use its instance members, and is created with <code>outer.new Inner()</code>. A static nested class has no such link and is created with <code>new Outer.Nested()</code>. Prefer static unless you need the outer object: it saves memory and avoids leaks. Both can access the outer class’s private members.</p>`, ['Can an inner class have static members? (Since Java 16, yes. Before that only constants.)', 'Give a JDK example. (Map.Entry is nested; ArrayList’s iterator is an inner class.)'])}
 ${iq('Anonymous class vs lambda?', `<p>A lambda works only for a functional interface, has no own <code>this</code> and no fields, and is created through <code>invokedynamic</code> without a class file. An anonymous class can extend a class, implement interfaces with several methods, hold state, and has its own <code>this</code>.</p>`)}

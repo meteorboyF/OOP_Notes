@@ -186,6 +186,58 @@ public class Main {
 ${note('Blocking vs non-blocking', `<p>With classic I/O, a thread that reads from a socket <b>waits</b>. 10,000 connections need 10,000 threads. With NIO, one thread asks a <b>Selector</b> “which of my channels are ready?” and serves only those. Netty, and servers built on it, work this way. The code is much harder to write. Virtual threads (Java 21) give similar scaling with simple blocking code, so for new applications you rarely need a Selector yourself.</p>`)}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m24-d1', code`
+import java.nio.file.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Path a = Path.of("a/./b"), b = Path.of("a/b");
+        System.out.println(a.equals(b) + " " + a.normalize().equals(b));
+        System.out.println(b.getName(0) + " " + b.getRoot() + " " + Path.of("x").getParent());
+        System.out.println(b.endsWith("b") + " " + Path.of("a/ab").endsWith("b") + " " + b.resolve("").equals(b));
+        try { b.relativize(Path.of("/abs")); } catch (IllegalArgumentException e) { System.out.println("cannot mix relative and absolute"); }
+    }
+}`, '<p>Paths are compared as names; normalise first. A relative path has no root, and a single name has no parent: <code>getParent()</code> returns <b>null</b>, a common NullPointerException.</p>')}
+${predict('m24-d2', code`
+import java.nio.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ByteBuffer b = ByteBuffer.allocate(4);
+        b.put((byte) 1).put((byte) 2);
+        System.out.println(b.get());
+        b.flip();
+        System.out.println(b.remaining() + " " + b.get());
+        ByteBuffer d = b.duplicate();
+        d.put(0, (byte) 9);
+        System.out.println(b.get(0) + " " + d.position());
+        b.rewind();
+        System.out.println(b.get() + " " + b.get() + " " + b.hasRemaining());
+        try { b.get(); b.get(); } catch (BufferUnderflowException e) { System.out.println("empty"); }
+    }
+}`, '<p>Without <code>flip</code>, <code>get</code> reads the untouched third byte: 0. That read moved the position to 3, so after the flip there are 3 bytes, not 2: the stray read left a mark. A duplicate shares the bytes, but has its own position. At the end, one more <code>get</code> works (that third byte), and the next one goes past the limit.</p>')}
+${predict('m24-d3', code`
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path f = Files.createTempFile("drill", ".txt");
+        Files.writeString(f, "long old text");
+        Files.writeString(f, "new");
+        System.out.println(Files.readString(f));
+        Files.write(f, List.of("a", "b"));
+        System.out.println(Files.size(f) + " " + Files.readAllLines(f).size());
+        Files.writeString(f, "XY", StandardOpenOption.WRITE);
+        System.out.println(Files.readString(f).replace("\n", "|"));
+        Files.delete(f);
+        System.out.println(Files.deleteIfExists(f) + " " + Files.exists(f));
+    }
+}`, '<p>By default the old content is cut off first. With only <code>WRITE</code>, it is <b>not</b>: the new text overwrites the beginning, and the rest stays. <code>write(lines)</code> ends each line, also the last one (one byte on Linux, two on Windows).</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('java.io vs java.nio?', `<p>java.io: streams, one direction, blocking. java.nio: channels and buffers, both directions, optionally non-blocking with selectors; plus the modern file API (Path, Files). For ordinary files use Files, for text a buffered reader or <code>Files.lines</code>.</p>`)}
 ${iq('How do you read a huge file?', `<p>Line by line with <code>Files.lines</code> or BufferedReader, never with <code>readAllLines</code>. Keep only what you need, for example counts per key. For random access, use FileChannel or a mapped buffer.</p>`, ['Sort a file larger than memory? (External merge sort: sort chunks, write them, then merge with a PriorityQueue.)', 'Find the ten most frequent IP addresses? (HashMap of counts, then a heap of size 10.)'])}

@@ -212,6 +212,55 @@ public class Main {
 }`, { note: '<p>Always 20000. With <code>hits.put("page", hits.get("page") + 1)</code> updates would be lost even in a ConcurrentHashMap, because another thread can act between the two calls. With a plain HashMap, updates get lost and the structure itself can be damaged.</p>' })}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m16-d1', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> m = new HashMap<>();
+        System.out.println(m.put("a", 1) + " " + m.put("a", 2));
+        System.out.println(m.merge("a", 5, (x, y) -> null) + " " + m.containsKey("a"));
+        System.out.println(m.computeIfAbsent("b", k -> null) + " " + m.containsKey("b"));
+        m.put("c", null);
+        System.out.println(m.getOrDefault("c", 9) + " " + m.putIfAbsent("c", 3) + " " + m.get("c"));
+    }
+}`, '<p><code>put</code> returns the old value. A merge function that returns null <b>removes</b> the entry. <code>computeIfAbsent</code> stores nothing when the function returns null. For <code>getOrDefault</code> a key with a null value counts as present; for <code>putIfAbsent</code> it counts as absent.</p>')}
+${predict('m16-d2', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> m = new HashMap<>(Map.of("a", 1, "b", 2));
+        for (String k : m.keySet()) m.put(k, 0);
+        System.out.println(m);
+        try { for (String k : m.keySet()) m.put(k + "x", 0); }
+        catch (ConcurrentModificationException e) { System.out.println("new keys: not allowed"); }
+        m.clear(); m.put("a", 1); m.put("b", 2);
+        m.keySet().remove("a");
+        m.values().remove(2);
+        System.out.println(m + " " + m.equals(new TreeMap<>()));
+        try { m.keySet().add("z"); } catch (UnsupportedOperationException e) { System.out.println("no value for z"); }
+    }
+}`, '<p>Replacing the value of an existing key is not a structural change, so it is fine while iterating. Adding a key is not. <code>keySet()</code> and <code>values()</code> are views: removing works, adding cannot, because there would be no value.</p>')}
+${predict('m16-d3', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<Character, Integer> m = new TreeMap<>();
+        for (char ch : "hello".toCharArray()) m.merge(ch, 1, Integer::sum);
+        System.out.println(m + " " + m.get('l') + " " + m.get("l".charAt(0)));
+        Map<Object, String> o = new HashMap<>();
+        o.put('a' + 1, "int"); o.put((char) ('a' + 1), "char");
+        System.out.println(o.get('b') + " " + o.get(98) + " " + o.size());
+        Map<Double, String> d = new HashMap<>();
+        d.put(0.0, "plus"); d.put(-0.0, "minus"); d.put(Double.NaN, "nan");
+        System.out.println(d.size() + " " + d.get(0.0 / 0) + " " + d.get(0.1 + 0.2) + " " + (0.0 == -0.0));
+    }
+}`, '<p><code>&#39;a&#39; + 1</code> is an int: a different key type. With Double keys, <code>equals</code> differs from <code>==</code>: 0.0 and −0.0 are different keys, and NaN equals itself. Computed doubles make bad keys anyway.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('How does HashMap work internally?', `<p>It is an array of buckets. <code>put</code> takes the key’s hashCode, mixes the high bits into the low bits, and uses <code>(n-1) &amp; hash</code> as the index. An empty bucket gets a new node. Otherwise it walks the bucket comparing hash and then equals: a match replaces the value, no match appends a node. More than 8 nodes in a bucket (with at least 64 buckets) become a red-black tree. When size exceeds capacity × 0.75, the table doubles. <code>get</code> follows the same path. Average O(1), worst case O(log n) with trees.</p>`, ['Why a power of two?', 'Why 0.75?', 'What changed in Java 8? (Trees; new nodes at the tail rather than the head; a simpler hash function.)', 'What is the initial capacity? When is the table allocated? (16, at the first put.)'])}
 ${iq('What happens if two keys have the same hash code?', `<p>They go to the same bucket and are stored side by side. <code>equals</code> separates them. Equal hash is a collision; equal hash <b>and</b> equals is the same key. Many collisions make access slower, never wrong.</p>`, ['Can two keys with different hash codes share a bucket? (Yes: only the low bits choose it.)'])}

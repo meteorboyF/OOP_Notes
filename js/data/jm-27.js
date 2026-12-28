@@ -141,6 +141,40 @@ public class Main {
 <div class="table-wrap"><table><tr><th>Feature</th><th>For</th></tr><tr><td>Step Over / Into / Out</td><td>next line / into the method / back to the caller</td></tr><tr><td>Conditional breakpoint (right-click it)</td><td>stop only when <code>i == 999</code></td></tr><tr><td>Exception breakpoint</td><td>stop where an exception is <b>thrown</b></td></tr><tr><td>Evaluate Expression</td><td>run code while paused</td></tr><tr><td>Drop Frame (Reset Frame)</td><td>go back to the start of the method</td></tr></table></div>`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m27-d1', code`
+public class Main {
+    static int discount(int price) { assert price >= 0 : "negative"; return price / 10; }
+    public static void main(String[] args) {
+        System.out.println(discount(-50));
+        System.out.println(0.1 + 0.2 == 0.3);
+        System.out.println(Math.abs(0.1 + 0.2 - 0.3) < 1e-9);
+        System.out.println(new int[]{1}.equals(new int[]{1}) + " " + java.util.Arrays.equals(new int[]{1}, new int[]{1}));
+    }
+}`, '<p><code>assert</code> is <b>off</b> unless you start Java with <code>-ea</code> (Maven switches it on for tests). So never use it to check input. In JUnit, compare doubles with a tolerance, <code>assertEquals(0.3, x, 1e-9)</code>, and arrays with <code>assertArrayEquals</code>.</p>')}
+${predict('m27-d2', code`
+public class Main {
+    static void save() { throw new IllegalArgumentException("bad row 17"); }
+    static void bad() { try { save(); } catch (RuntimeException e) { throw new IllegalStateException("save failed"); } }
+    static void good() { try { save(); } catch (RuntimeException e) { throw new IllegalStateException("save failed", e); } }
+    public static void main(String[] args) {
+        for (Runnable r : new Runnable[]{Main::bad, Main::good}) {
+            try { r.run(); }
+            catch (IllegalStateException e) { System.out.println(e.getMessage() + ", cause: " + e.getCause()); }
+        }
+    }
+}`, '<p>One missing argument, and the information “row 17” is gone for ever. Always pass the cause on when you wrap an exception.</p>')}
+${predict('m27-d3', code`
+public class Main {
+    static String unsafe(String user) { return "select * from users where name = '" + user + "'"; }
+    public static void main(String[] args) {
+        System.out.println(unsafe("Rafi"));
+        System.out.println(unsafe("' or '1'='1"));
+        System.out.println(unsafe("O'Brien"));
+    }
+}`, '<p>The second query returns every user. The third is not even an attack: a normal name with an apostrophe breaks the SQL. A PreparedStatement solves both.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Unit test vs integration test?', `<p>A unit test checks one class alone: milliseconds, no database or network. An integration test checks parts together, such as a DAO with a real database. Have many unit tests, fewer integration tests, and a few for the whole system (the test pyramid).</p>`)}
 ${iq('Mock vs stub vs spy?', `<p>A stub gives prepared answers. A mock also records calls, so you can verify them. A spy wraps a real object.</p>`)}

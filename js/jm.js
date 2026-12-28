@@ -166,7 +166,7 @@
     const nTraps = TRAPS.reduce((a, g) => a + g[1].length, 0);
     let k = 0;
     return '<div class="page"><h1>☕ Java Mastery: zero to interview-ready</h1>' +
-      '<p class="muted">Core and advanced Java, one module at a time. Every module explains the concept, what Java does internally, the tricks, the traps, and what interviewers ask, with predict-the-output drills and problems to write yourself. Every program on these pages was compiled and run with Java 21; the output shown is what Java printed.</p>' +
+      '<p class="muted">Core and advanced Java, one module at a time. Every module explains the concept, what Java does internally, the tricks, the traps, and what interviewers ask, with predict-the-output drills and problems to write yourself. Every program shown with an output was compiled and run with Java 21, and the output is what Java printed. The few examples that were not run say so.</p>' +
       '<div class="stats jm-stats"><div class="stat"><b>' + built + ' / ' + all.length + '</b><span>modules built</span></div>' +
       '<div class="stat"><b id="jmReadN">' + all.filter(m => read.has(m.id)).length + '</b><span>modules you marked done</span></div>' +
       '<div class="stat"><b id="jmTrapN">' + ticked.size + ' / ' + nTraps + '</b><span>interview traps mastered</span></div></div>' +

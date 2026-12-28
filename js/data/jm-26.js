@@ -231,6 +231,63 @@ public class Main {
 }`, { note: '<p>Decorators avoid a class explosion: with inheritance, 4 optional features would need up to 16 subclasses.</p>' })}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m26-d1', code`
+import java.util.function.*;
+
+public class Main {
+    static DoubleUnaryOperator tax(DoubleUnaryOperator p) { return x -> p.applyAsDouble(x) * 1.5; }
+    static DoubleUnaryOperator ship(DoubleUnaryOperator p) { return x -> p.applyAsDouble(x) + 10; }
+    public static void main(String[] args) {
+        DoubleUnaryOperator base = x -> x;
+        System.out.println(tax(ship(base)).applyAsDouble(20) + " " + ship(tax(base)).applyAsDouble(20));
+    }
+}`, '<p>Two decorators, two orders, two prices: (20 + 10) × 1.5, and 20 × 1.5 + 10. The <b>outer</b> layer acts last on the result.</p>')}
+${predict('m26-d2', code`
+import java.util.*;
+
+public class Main {
+    static class Subject {
+        final List<Runnable> listeners = new ArrayList<>();
+        void fire() { for (Runnable r : listeners) r.run(); }
+        void fireSafe() { for (Runnable r : List.copyOf(listeners)) r.run(); }
+    }
+    public static void main(String[] args) {
+        Subject s = new Subject();
+        Runnable[] once = new Runnable[1];
+        once[0] = () -> { System.out.println("once"); s.listeners.remove(once[0]); };
+        s.listeners.add(once[0]); s.listeners.add(() -> System.out.println("b")); s.listeners.add(() -> System.out.println("c"));
+        try { s.fire(); } catch (ConcurrentModificationException e) { System.out.println("CME"); }
+        s.listeners.add(0, once[0]);
+        s.fireSafe();
+        System.out.println(s.listeners.size());
+    }
+}`, '<p>An observer that unsubscribes during the notification changes the list while it is being walked. Loop over a copy, or use CopyOnWriteArrayList.</p>')}
+${predict('m26-d3', code`
+import java.util.*;
+
+public class Main {
+    static class Report {
+        final List<String> rows;
+        Report(Builder b) { rows = b.rows; }
+        static class Builder {
+            final List<String> rows = new ArrayList<>();
+            Builder row(String r) { rows.add(r); return this; }
+            Report build() { return new Report(this); }
+        }
+    }
+    static class Base { Base() { init(); } void init() { System.out.println("base"); } }
+    static class Child extends Base { String s = "set"; @Override void init() { System.out.println("child " + s); } }
+    public static void main(String[] args) {
+        Report.Builder b = new Report.Builder().row("1");
+        Report first = b.build();
+        Report second = b.row("2").build();
+        System.out.println(first.rows + " " + second.rows + " " + (first.rows == second.rows));
+        new Child();
+    }
+}`, '<p>Two pattern bugs. The builder hands out its own list, so both reports share it: copy it with <code>List.copyOf</code>. And a template method called from the <b>constructor</b> runs before the child’s fields are set.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Write a thread-safe singleton. Which version do you prefer?', `<p>An enum, or the holder class when it must be lazy. Then explain double-checked locking and why it needs volatile. Finish with the disadvantages: global state, hard to test.</p>`, ['How can reflection break it? How do you prevent that?', 'What about serialization? (readResolve, or an enum.)', 'What about cloning, or two class loaders? (Do not implement Cloneable; each loader has its own copy.)'])}
 ${iq('Factory vs Builder?', `<p>Factory: <b>which</b> class is created, in one call. Builder: <b>how</b> one complex object is put together, step by step, with optional parts.</p>`)}

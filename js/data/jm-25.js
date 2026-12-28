@@ -236,6 +236,52 @@ public class Main {
 }`, { note: '<p>A 404 is a normal response, <b>not</b> an exception: always check <code>statusCode()</code>. Without timeouts, one slow server can hang your whole application.</p>' })}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m25-d1', code`
+import java.time.*;
+import java.time.temporal.*;
+
+public class Main {
+    public static void main(String[] args) {
+        LocalDate d = LocalDate.of(2023, 1, 31);
+        System.out.println(d.plusMonths(1).plusMonths(1) + " " + d.plusMonths(2));
+        System.out.println(Period.ofDays(45).getMonths() + " " + Period.ofMonths(14) + " " + Period.ofMonths(14).normalized());
+        try { Duration.between(d, d.plusDays(1)); }
+        catch (UnsupportedTemporalTypeException e) { System.out.println("a date has no seconds"); }
+        LocalTime t = LocalTime.of(23, 30);
+        System.out.println(t.plusHours(1) + " " + Duration.between(t, t.plusHours(1)).toHours());
+    }
+}`, '<p>In the first case, the day was cut to 28 and stays 28. A Period does not turn 45 days into months, because months differ in length. A LocalTime goes round at midnight, so the difference is <b>−23</b> hours: use LocalDateTime for work across midnight.</p>')}
+${predict('m25-d2', code`
+import java.lang.reflect.*;
+import java.util.*;
+
+public class Main {
+    static class A { public void a() { } private void p() { } }
+    static class B extends A { public void b() { } static int twice(int x) { return x * 2; } }
+    static List<String> names(Method[] ms) { return Arrays.stream(ms).filter(m -> m.getDeclaringClass() != Object.class).map(Method::getName).sorted().toList(); }
+    public static void main(String[] args) throws Exception {
+        System.out.println(names(B.class.getMethods()) + " " + names(B.class.getDeclaredMethods()));
+        System.out.println(B.class.getDeclaredMethod("twice", int.class).invoke(null, 21));
+        try { B.class.getDeclaredMethod("twice", Integer.class); } catch (NoSuchMethodException e) { System.out.println("int is not Integer"); }
+        System.out.println(A.class.isAssignableFrom(B.class) + " " + A.class.isInstance(new B()) + " " + B.class.isInstance(new A()));
+    }
+}`, '<p><code>getMethods</code>: public, with inherited ones. <code>getDeclaredMethods</code>: everything written in this class, nothing inherited. For static methods the object is null. The parameter types must match exactly. <code>A.isAssignableFrom(B)</code> reads “can an A variable hold a B?”.</p>')}
+${predict('m25-d3', code`
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    public static void main(String[] args) {
+        URI base = URI.create("http://x.com/a/b/c");
+        System.out.println(base.resolve("d") + "  " + base.resolve("/d") + "  " + base.resolve("../d") + "  " + base.resolve("?q=1"));
+        System.out.println(URI.create("http://x.com").getPort() + " [" + URI.create("http://x.com").getPath() + "]");
+        System.out.println(URLDecoder.decode("a+b%2Bc", StandardCharsets.UTF_8));
+        try { URI.create("http://x.com/a b"); } catch (IllegalArgumentException e) { System.out.println("spaces must be encoded"); }
+    }
+}`, '<p>Relative links replace the last part of the path. For <code>?q=1</code>, Java also drops the <code>c</code>; browsers follow a newer standard and keep it (<code>/a/b/c?q=1</code>), so be careful there. A missing port is −1, not 80. In form encoding, <code>+</code> means a space, and a real plus sign is <code>%2B</code>: forgetting that turns phone numbers like +880… into “ 880…”.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Why was java.time introduced?', `<p>Date and Calendar were changeable, not thread-safe, and confusing (months from 0). java.time is immutable, has separate types for separate ideas, and handles zones properly.</p>`)}
 ${iq('Instant vs LocalDateTime vs ZonedDateTime?', `<p>Instant: a moment. LocalDateTime: what a calendar and a clock show, no zone. ZonedDateTime: that plus zone rules. Store moments as Instant. For <b>future</b> meetings store local time plus zone, because governments change the rules.</p>`)}

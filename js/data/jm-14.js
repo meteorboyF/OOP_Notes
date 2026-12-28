@@ -178,6 +178,57 @@ public class Main {
 }`, '<p>With an int, <code>remove(int index)</code> is chosen, because no boxing is needed. A <code>char</code> widens to int as well: index 97. <code>remove(Object)</code> returns a boolean; <code>remove(int)</code> returns the removed element.</p>')}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m14-d1', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> l = new ArrayList<>(List.of(1, 2, 3, 4, 5));
+        List<Integer> part = l.subList(1, 4);
+        part.set(0, 20);
+        part.remove(1);
+        System.out.println(l + " " + part);
+        part.clear();
+        System.out.println(l);
+        l.add(6);
+        try { System.out.println(part.size()); }
+        catch (ConcurrentModificationException e) { System.out.println("view is broken"); }
+    }
+}`, '<p><code>subList</code> is a <b>view</b>: changes go to the original. <code>l.subList(a, b).clear()</code> is the shortest way to delete a range. But after a structural change to the original itself, the view must not be used any more.</p>')}
+${predict('m14-d2', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> l = new ArrayList<>(List.of(2, 4, 5, 6, 8));
+        for (int i = 0; i < l.size(); i++) if (l.get(i) % 2 == 0) l.remove(i);
+        System.out.println(l);
+        List<Integer> m = new ArrayList<>(List.of(2, 4, 5, 6, 8));
+        for (int i = m.size() - 1; i >= 0; i--) if (m.get(i) % 2 == 0) m.remove(i);
+        System.out.println(m);
+        List<Integer> n = new ArrayList<>(List.of(2, 4, 5, 6, 8));
+        System.out.println(n.removeIf(x -> x % 2 == 0) + " " + n);
+    }
+}`, '<p>After a removal the next element moves to index i, and then i++ skips it. Going backwards avoids that. <code>removeIf</code> is clearest, and also O(n) instead of O(n²).</p>')}
+${predict('m14-d3', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] a = {1, 2};
+        Integer[] b = {1, 2};
+        System.out.println(Arrays.asList(a).size() + " " + Arrays.asList(b).size());
+        List<Integer> l = Arrays.asList(b);
+        l.set(0, 9);
+        System.out.println(b[0] + " " + l.equals(new LinkedList<>(List.of(9, 2))));
+        try { l.add(3); } catch (UnsupportedOperationException e) { System.out.println("fixed size"); }
+        List<String> r = Collections.nCopies(3, "x");
+        System.out.println(r + " " + r.indexOf("x") + r.lastIndexOf("x"));
+    }
+}`, '<p>An <code>int[]</code> is <b>one</b> object, so the list has one element. <code>Arrays.asList</code> writes through to the array and cannot grow. Lists of different classes are equal if they have the same elements in the same order.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('ArrayList vs LinkedList? When would you use LinkedList?', `<p>ArrayList: an array that grows; O(1) access, fast iteration, little memory. LinkedList: doubly linked nodes; O(1) at both ends, O(n) access, more memory, poor cache behaviour. I default to ArrayList. For a queue or stack I use ArrayDeque. LinkedList only makes sense for many changes through a ListIterator while walking.</p>`, ['Is inserting in the middle of a LinkedList O(1)? (Only once you are at the position.)', 'What about memory? (About 24 bytes per node against 4 per slot.)'])}
 ${iq('How does ArrayList grow?', `<p>The default constructor starts empty, the first add allocates 10 slots, and when it is full a new array 1.5 times larger is made and the elements are copied with <code>Arrays.copyOf</code>. add is O(1) amortised.</p>`, ['Why multiply rather than add? (Otherwise n adds cost O(n²).)', 'What is the difference between size and capacity?', 'What does ensureCapacity do?'])}

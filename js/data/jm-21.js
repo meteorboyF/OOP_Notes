@@ -160,6 +160,46 @@ ${trap('Measuring time with a simple loop', `<p>The first rounds are slow (inter
 ${tip('Useful switches', `<p><code>javap -c -v Main</code> shows bytecode. <code>-verbose:class</code> lists loaded classes. <code>-XX:+PrintCompilation</code> shows the JIT at work. <code>-Xint</code> turns the JIT off, to see how much it does.</p>`)}`
       },
       {
+        id: 'drills', title: '🎯 Drills: predict the output', html: `<p>Write the output on paper first. Then open the answer.</p>
+${predict('m21-d1', code`
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(int[].class.getName() + " " + String[][].class.getName() + " " + int.class);
+        System.out.println(new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass());
+        System.out.println(int.class == Integer.TYPE ? "same" : "different");
+        System.out.println(Integer.class.getSuperclass().getSimpleName() + " " + int[].class.getSuperclass().getSimpleName() + " " + Runnable.class.getSuperclass());
+    }
+}`, '<p>Arrays have real classes with strange names: <code>[I</code> is an array of int. Generic types share <b>one</b> class because of erasure. Even an int array extends Object. An interface has no superclass.</p>')}
+${predict('m21-d2', code`
+interface Loud { int X = Main.say("Loud.X"); }
+class Impl implements Loud { static { Main.say("Impl"); } }
+public class Main {
+    static int say(String s) { System.out.println(s); return 1; }
+    static class Lazy { static { say("Lazy"); } static final String NAME = "constant"; static String name = "field"; }
+    static { say("Main"); }
+    public static void main(String[] args) {
+        say("start");
+        new Impl();
+        System.out.println(Lazy.NAME);
+        System.out.println(Lazy.name);
+        System.out.println(Impl.X);
+    }
+}`, '<p>Main is initialised before <code>main</code> runs. Initialising a class does <b>not</b> initialise its interfaces (unless they have default methods). <code>Lazy.NAME</code> is a constant that was copied into Main; <code>Lazy.name</code> needs the class. <code>Impl.X</code> belongs to Loud, which wakes up only now.</p>')}
+${predict('m21-d3', code`
+public class Main {
+    static int f(int n) { return n <= 1 ? 1 : n * f(n - 1); }
+    static void change(int a, int[] b, StringBuilder c) { a = 9; b[0] = 9; c.append("!"); c = new StringBuilder("lost"); }
+    public static void main(String[] args) {
+        int a = 1; int[] b = {1}; StringBuilder c = new StringBuilder("hi");
+        change(a, b, c);
+        System.out.println(a + " " + b[0] + " " + c);
+        System.out.println(f(5) + " with 5 frames on the stack at most");
+    }
+}`, '<p>Each call gets a new frame with <b>copies</b> of the arguments. The copy of a reference points to the same heap object, so changes to the object are visible, and assigning a new object to the copy is not. The frame disappears on return.</p>')}`
+      },
+      {
         id: 'interview', title: '🎤 Interview questions',
         html: `${iq('Explain the JVM architecture.', `<p>Three parts. The <b>class loader subsystem</b> loads, links and initialises classes. The <b>runtime data areas</b>: heap and metaspace shared by all threads; stack, PC register and native stack per thread. The <b>execution engine</b>: interpreter, JIT compilers and garbage collector, plus JNI for native code.</p>`)}
 ${iq('What are the phases of class loading?', `<p>Loading (bytes → Class object), linking (verify, prepare with default values, resolve), initialisation (static code runs once, superclass first). Initialisation is lazy.</p>`, ['When is a class initialised? What does not count?', 'Is it thread-safe? (Yes. The holder singleton depends on that.)'])}
