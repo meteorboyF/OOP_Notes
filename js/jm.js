@@ -109,9 +109,10 @@
   // Predict-the-output drill: the code is shown, the output and explanation open on click.
   function predict(id, src, why, opts) {
     opts = opts || {};
-    snippets[id] = { id, code: src, stdin: null, ce: !!opts.ce };
+    snippets[id] = { id, code: src, stdin: opts.stdin || null, ce: !!opts.ce };
     const o = outOf(id);
     return '<div class="jm-drill">' + codeBlock(src) +
+      (opts.stdin ? '<p class="jm-cap">Input typed:</p><pre class="out sin">' + esc(opts.stdin.replace(/^\n/, '')) + '</pre>' : '') +
       '<details class="jm-ans"><summary>' + (opts.ce ? 'Does it compile? Show the answer' : 'Predict the output, then show it') + '</summary>' +
       '<p class="jm-cap">' + (opts.ce ? '❌ javac says' : 'Output (real Java 21)') + ':</p>' + (o == null ? '<pre class="out">(not verified yet)</pre>' : outBlock(o)) +
       '<div class="prose">' + why + '</div></details></div>';
