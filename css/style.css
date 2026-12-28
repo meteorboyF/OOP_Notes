@@ -59,7 +59,8 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); }
 a { color: var(--accent-text); }
 code, pre, kbd { font-family: var(--mono); }
-:not(pre) > code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 0 .3em; font-size: .88em; }
+:not(pre) > code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 0 .3em; font-size: .88em; overflow-wrap: break-word; }
+.quiz-opts code { overflow-wrap: anywhere; }
 h1, h2, h3, h4 { line-height: 1.25; margin: 1.4em 0 .5em; scroll-margin-top: 72px; }
 h1 { font-size: 1.75rem; margin-top: .2em; }
 h2 { font-size: 1.3rem; }

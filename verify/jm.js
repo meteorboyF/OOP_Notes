@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const vm = require('vm');
-const { spawn } = require('child_process');
+const { spawn, spawnSync, execSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const ctx = { console, CSS: { escape: s => s }, requestAnimationFrame() {} };
@@ -38,6 +38,14 @@ function mainClass(src) {
   while ((r = re.exec(src)) && r.index < m) cls = r[1];
   return cls;
 }
+// The pages say "real Java 21", so use the JDK 21 for everything: CI's JAVA_HOME_21_X64, or the JDK javac belongs to.
+const jdk = process.env.JAVA_HOME_21_X64 ||
+  path.dirname(path.dirname(fs.realpathSync(execSync('command -v javac', { encoding: 'utf8' }).trim())));
+const JAVA = path.join(jdk, 'bin', 'java');
+if (!/version "21\./.test(spawnSync(JAVA, ['-version'], { encoding: 'utf8' }).stderr)) {
+  console.error('verify/jm.js needs a JDK 21 (found ' + jdk + '); set JAVA_HOME_21_X64 to one.');
+  process.exit(1);
+}
 function sh(cmd, args, opts) {
   return new Promise(res => {
     const p = spawn(cmd, args, opts);
@@ -45,26 +53,35 @@ function sh(cmd, args, opts) {
     p.stdout.on('data', d => { out += d; });
     p.stderr.on('data', d => { out += d; });
     if (opts && opts.input != null) p.stdin.end(opts.input); else p.stdin.end();
-    const t = setTimeout(() => p.kill('SIGKILL'), 15000);
+    const t = setTimeout(() => p.kill('SIGKILL'), (opts && opts.timeoutMs) || 15000);
     p.on('close', code => { clearTimeout(t); res({ code, out }); });
   });
 }
 
-async function runOne(s) {
-  const cls = mainClass(s.code);
-  if (!cls) return { err: 'no main method found' };
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jm-'));
-  const src = s.code.replace(/^\n/, '');
-  fs.writeFileSync(path.join(dir, cls + '.java'), src);
-  const c = await sh('javac', ['-J-XX:TieredStopAtLevel=1', '--release', '21', '-Xlint:none', '-nowarn', '-d', dir, path.join(dir, cls + '.java')], { cwd: dir });
+// Writes every snippet to <work>/<id>/ and compiles them all in one JVM.
+async function compileAll(list, work) {
+  for (const s of list) {
+    s.cls = mainClass(s.code);
+    if (!s.cls) continue;
+    fs.mkdirSync(path.join(work, s.id));
+    fs.writeFileSync(path.join(work, s.id, s.cls + '.java'), s.code.replace(/^\n/, ''));
+  }
+  const r = await sh(JAVA, ['--add-modules', 'jdk.zipfs', path.join(__dirname, 'CompileSnippets.java'), work], { timeoutMs: 180000 });
+  if (r.code !== 0) throw new Error('CompileSnippets failed:\n' + r.out);
+}
+
+async function runOne(s, work) {
+  if (!s.cls) return { err: 'no main method found' };
+  const dir = path.join(work, s.id);
+  const code = fs.readFileSync(path.join(dir, 'javac.code'), 'utf8');
+  const log = fs.readFileSync(path.join(dir, 'javac.txt'), 'utf8');
   if (s.ce) {
-    if (c.code === 0) return { err: 'expected a compile error, but it compiled' };
-    const errs = c.out.split('\n').filter(l => /: error: /.test(l)).map(l => l.replace(/^.*?(\w+\.java):(\d+): error: /, 'Line $2: error: '));
+    if (code === '0') return { err: 'expected a compile error, but it compiled' };
+    const errs = log.split('\n').filter(l => /: error: /.test(l)).map(l => l.replace(/^.*?(\w+\.java):(\d+): error: /, 'Line $2: error: '));
     return { out: errs.join('\n') };
   }
-  if (c.code !== 0) return { err: 'compile error:\n' + c.out };
-  const r = await sh('java', ['-cp', dir, cls], { cwd: dir, input: s.stdin ? s.stdin.replace(/^\n/, '') + '\n' : '' });
-  fs.rmSync(dir, { recursive: true, force: true });
+  if (code !== '0') return { err: 'compile error:\n' + log };
+  const r = await sh(JAVA, ['-cp', dir, s.cls], { cwd: dir, input: s.stdin ? s.stdin.replace(/^\n/, '') + '\n' : '' });
   // Stack traces: keep "at Main.method(Main.java:N)" lines, drop JDK-internal frames.
   const out = r.out.split('\n').filter(l => !/^\s+at (java|jdk|sun)\./.test(l) && !/^\s+\.\.\. \d+ more/.test(l)).join('\n');
   return { out };
@@ -72,12 +89,15 @@ async function runOne(s) {
 
 (async () => {
   const list = Object.values(OOP.JM.snippets).filter(s => !only || only.has(s.id));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'jm-'));   // a fresh folder of our own
+  process.on('exit', () => fs.rmSync(work, { recursive: true, force: true }));
+  await compileAll(list, work);
   const res = {};
   let i = 0, fails = 0;
   async function worker() {
     while (i < list.length) {
       const s = list[i++];
-      const r = await runOne(s);
+      const r = await runOne(s, work);
       if (r.err) { fails++; console.log('✗ ' + s.id + ': ' + r.err); continue; }
       res[s.id] = norm(r.out);
     }

@@ -22,7 +22,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          # 21 for the Java Mastery snippets (verify/jm.js), 25 (last = default) for verify/run.sh
+          java-version: |
+            21
+            25
       - uses: actions/setup-node@v4
         with:
           node-version: '20'

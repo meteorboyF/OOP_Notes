@@ -1,0 +1,11 @@
+1 static Parent
+2 static Child
+3 block Parent, p=10
+4 ctor Parent
+5 block Child, c=20
+6 ctor Child
+---
+3 block Parent, p=10
+4 ctor Parent
+5 block Child, c=20
+6 ctor Child
